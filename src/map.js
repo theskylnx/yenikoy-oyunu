@@ -36,6 +36,7 @@ function _i(satellite = false, page) {
           : [0, 4, 6, 5, 12, 13];
   const points = [...new Set([...first, ...Lr.keys()])];
   const go = (key) => {
+    if (key.startsWith("view/")) return seeCentre(+key.slice(5));
     if (key === "streets") return streetDirectory();
     if (key.startsWith("stop/")) return visitPlatform(Number(key.slice(5)));
     if (key === "layer") return _i(!satellite, page);
@@ -80,6 +81,11 @@ function _i(satellite = false, page) {
         : "") +
       (satellite && page === "west"
         ? "<small>Uydu görüntüsünün dışında kalan liman yol haritasıyla gösterilir.</small>"
+        : "") +
+      (page === "center" || page === "home"
+        ? '<h2>Merkez turu</h2><div class="grid">' +
+          centreViews.map(([name], i) => He("view/" + i, name, "MapPin", "blue")).join("") +
+          "</div>"
         : "") +
       He("streets", "Sokak rehberi", "MapPin", "blue") +
       '<h2>Köyde buluş</h2><div class="atlas-grid">' +

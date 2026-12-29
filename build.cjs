@@ -19,6 +19,8 @@ const parts = [
   "streets",
   "scenery",
   "houses",
+  "centre",
+  "market",
   "beach-detail",
   "verge",
   "bus",
@@ -33,7 +35,9 @@ const engine = replaceSection(
   page,
   "/* engine:start */",
   "/* engine:end */",
-  ["locations", "world", "renderer-start"].map((p) => read("src/" + p + ".js")).join("\n"),
+  ["locations", "world", "centre-data", "mosque", "renderer-start"]
+    .map((p) => read("src/" + p + ".js"))
+    .join("\n"),
 );
 const ground = replaceSection(engine, "/* terrain:start */", "/* terrain:end */", read("src/terrain.js"));
 const built = replaceSection(

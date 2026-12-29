@@ -288,3 +288,24 @@ test("Zorunlu 2D WebGL istemez, başarısız başlatmada yeni tuval kullanılır
     await browser.close();
   }
 });
+
+for (const mode of ["2d", "3d"]) {
+  test(mode + " • merkez turu, dört durak ve kaydedilen konumlar", () =>
+    play({ mode, touch: mode === "2d" }, async ({ page, press, key, save }) => {
+      const stops = [
+        [-189.3, 723.8],
+        [-161, 712],
+        [-126.5, 673.2],
+        [-129.1, 668.9],
+      ];
+      for (const [index, [x, z]] of stops.entries()) {
+        await press("#map");
+        await key("view/" + index);
+        await page.locator("#overlay").waitFor({ state: "hidden" });
+        const { last } = await save();
+        assert.ok(Math.hypot(last.x - x, last.z - z) < 0.3, "Durak " + index);
+        assert.equal(await page.locator("body").getAttribute("data-mode"), mode);
+      }
+    }),
+  );
+}

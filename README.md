@@ -20,6 +20,12 @@ Haritadaki Sokak rehberi, Yeniköy ve çevresindeki 50 adlandırılmış yola ve
 
 Dokuz çiftlik ve kıyı görevine sol üstteki karttan ulaşılır. Yeni sezon para, hayvanlar, ürünler, komşuluk ve balık rekorlarını korur.
 
+## Merkez turu
+
+Harita menüsünde Yeniköy veya Merkez sekmesini açın. ŞOK Market, Dükkânlar, Cami avlusu ve Karaağaç Cd. düğmeleri iki görünümde aynı konuma gider. Market ve cami dışarıdan görülebilir.
+
+Mayıs 2024 Street View görsel referansları [Özgürlük Caddesi](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.3179579,28.7225124&heading=66), [kavşak](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.3182181,28.7229551&heading=313) ve [Karaağaç Caddesi](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.318446,28.7231107&heading=259). Yedi binanın kat sayısı ve cephesi için tahminler src/centre-data.js içinde. Market için eklenen yaklaşık bina ve sokak adı düzeltmesi çalışma sırasında uygulanır. Ham veri dosyası değişmez. Dükkânların bugünkü faaliyeti, kat yükseklikleri ve görünmeyen yüzler doğrulanmadı.
+
 ## Kaynaklar ve sınırlar
 
 Görsel referanslar arasında [Sahil Caddesi panoraması](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.3263509,28.7223337) (Lika Tanıtım, Eylül 2023), [Özgürlük Caddesi panoraması](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.3179579,28.7225124) (Google Street View, Mayıs 2024) ve [Yeniköy uydu görünümü](https://www.google.com/maps/@?api=1&map_action=map&center=41.322,28.722&zoom=15&basemap=satellite) bulunuyor. Panorama ve Google uydu görselleri oyun paketine eklenmedi. Oyun kendi harita verisindeki 1.008 bina izini ve Sentinel katmanını kullanıyor. Kat sayıları, çatı tipleri, balkonlar, sokak aydınlatması, bordürler ve plaj donanımı temsili. Sokak adları ve bina izleri güncel durumdan farklı olabilir.

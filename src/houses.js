@@ -55,9 +55,11 @@ function decorateHouse({ key, points, u, v }) {
     return Math.hypot(bx - x, bz - z);
   });
   const front = lengths.indexOf(Math.max(...lengths));
-  const levels = Math.abs(area) < 47 ? 1 : Math.abs(area) > 400 ? 2 : [2, 1, 2, 3, 2, 1, 2][key % 7];
+  const levels =
+    centreBuildings[key]?.levels ??
+    (Math.abs(area) < 47 ? 1 : Math.abs(area) > 400 ? 2 : [2, 1, 2, 3, 2, 1, 2][key % 7]);
   const height = levels * 3.12;
-  const root = ce(Me, u, It(u, v), v);
+  const root = ce(Me, u, facadeBase(key, u, v), v);
   const metal = [0x4e5b5d, 0x68564a, 0x47605d, 0x444955][key % 4],
     ivory = 0xe2dac8;
   const trim = [0x9b4934, 0x2b635c, 0x536a79, 0x86583e, 0x8a4344][key % 5];
@@ -83,6 +85,7 @@ function decorateHouse({ key, points, u, v }) {
     S(wall, 0x63594e, 0, height - 0.17, 0.09, length, 0.08, 0.19);
     H(wall, 0xb5ad9f, length / 2 - 0.18, height / 2 - 0.28, 0.084, 0.048, height + 0.25, 0.048, 7);
     for (let j = 1; j < levels; j++) S(wall, ivory, 0, j * 3.12, 0.05, length, 0.106, 0.11);
+    if (centreBuildings[key]?.edge === i) continue;
     if (i === front && length < 30) {
       const canopy = ce(wall, door, 2.69, 0);
       S(canopy, trim, 0, 0, 0.51, 2.14, 0.09, 1.08, 0.13);

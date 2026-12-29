@@ -208,7 +208,7 @@ function drawCanvasGame(c, w, h) {
         for (const [x, z] of p) line.lineTo(x, z);
         return { ...bounds(p, size), line, paved: !!name && size >= 4 };
       }),
-      homes: [...dA.outlines, ...dA.build.map((b) => b[1])].map((p) => bounds(p)),
+      homes: xv.map(([, p], i) => ({ ...bounds(p), record: centreBuildings[i] })),
       piers: [...dA.jetties, dA.quay].map((p) => bounds(p)),
     };
   }
@@ -354,8 +354,13 @@ function drawCanvasGame(c, w, h) {
   const houses = canvasGeography.homes.filter(visible);
   // Cast all shadows on the ground first, keeping neighbouring roofs clean.
   c.save();
-  c.translate(2.6 * (1 - day * 2), 1.36);
-  for (const house of houses) path(house.p, "#3029235e");
+  for (const house of houses) {
+    const floors = house.record?.levels ?? 2;
+    c.save();
+    c.translate(1.3 * floors * (1 - day * 2), 0.68 * floors);
+    path(house.p, "#3029235e");
+    c.restore();
+  }
   c.restore();
   for (const house of houses) {
     const { x: u, z: v, angle, a, b } = (house.roof ??= roofFrame(house.p));
@@ -432,6 +437,7 @@ function drawCanvasGame(c, w, h) {
     });
     label(-138, 672.4, "Yeniköy Camii", blue);
   }
+  paintCentre({ near, box, at, label, oval });
   for (const p of [schoolGate, ...streetIndex()])
     if (near(p.x, p.z)) {
       const school = p === schoolGate;

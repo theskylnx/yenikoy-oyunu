@@ -3,6 +3,7 @@ const forcedCanvas = new URLSearchParams(location.search).get("mode") === "2d";
 let flatMode = forcedCanvas,
   flatContext;
 function startRenderer() {
+  initCentre();
   let view = document.getElementById("view");
   if (!flatMode) {
     try {

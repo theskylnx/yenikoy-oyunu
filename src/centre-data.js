@@ -1,0 +1,43 @@
+// Indices refer to the ordered build + outlines arrays of the embedded map.
+// Storey counts and finishes are visual estimates from the May 2024 street survey.
+const centreBuildings = {
+  52: { levels: 2, wall: 0xdab58d, edge: 2, kind: "shop" },
+  53: { levels: 3, wall: 0xc5b49c, edge: 2, kind: "brick" },
+  56: { levels: 3, wall: 0xbbb39f, edge: 0, kind: "corner" },
+  74: { levels: 1, wall: 0xc9bb9d },
+  397: { levels: 3, wall: 0xc5c1b5 },
+  613: { levels: 3, wall: 0xd4ac94 },
+};
+let marketKey;
+function initCentre() {
+  x6();
+  if (marketKey !== undefined) return;
+  // OSM splits the centre differently. Only relabel the market block.
+  for (const road of dA.roads)
+    if (road[0] === "Yeniköy Caddesi" && road[2][0][0] === -160.8 && road[2][1][0] === -224.1)
+      road[0] = "Özgürlük Caddesi";
+  marketKey = dA.build.length + dA.outlines.length;
+  // Approximate infill in the gap west of the existing pair of shops.
+  dA.outlines.push([
+    [-192.7, 705.6],
+    [-184.6, 704.6],
+    [-177.8, 713.2],
+    [-189.1, 716.4],
+    [-192.7, 705.6],
+  ]);
+  centreBuildings[marketKey] = { levels: 2, wall: 0xd29d91, edge: 2, kind: "market" };
+}
+
+// On a slope the street entrance is a better datum than the roof centroid.
+function facadeBase(key, u, v) {
+  const record = centreBuildings[key];
+  if (record?.edge == null) return It(u, v);
+  const ring = xv[key][1],
+    [a, b] = ring[record.edge],
+    [c, d] = ring[record.edge + 1];
+  const x = (a + c) / 2,
+    z = (b + d) / 2,
+    len = Math.hypot(x - u, z - v);
+  const y = It(x + (x - u) / len, z + (z - v) / len);
+  return y + (record.kind === "corner" ? 0.18 : 0.28);
+}

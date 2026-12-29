@@ -27,6 +27,12 @@ function e2(i) {
 }
 e2(x.tool);
 function updateScene() {
+  const baseFov = Kt.aspect < 1 ? 73 : Kt.aspect > 1.95 ? 60 : 56;
+  const fov = baseFov + (XA || busRide ? 0 : Math.max(0, 80 - baseFov) * wt((24 - c0(-131, 674)) / 12));
+  if (Math.abs(Kt.fov - fov) > 0.01) {
+    Kt.fov = fov;
+    Kt.updateProjectionMatrix();
+  }
   let i = VA ? wr(ze, Ve) : F6(ze, Ve),
     e = PA ? 1.661 : bt ? 2.282 : VA ? 0.48 : 1.65,
     t = bt ? u0 + Ti : Ft;
@@ -101,6 +107,7 @@ function Vv() {
   daylight();
   streetFurniture();
   drawHouseDetail();
+  drawCentre();
   drawBeachDetail();
   drawVillage(rA, ze, Ve, villagePlaces, villageState());
   (E9(ze, Ve, rA), V6(ze, Ve, rA, aA), ko.render(Me, Kt));
