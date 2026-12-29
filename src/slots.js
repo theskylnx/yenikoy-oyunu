@@ -2,6 +2,7 @@ function Vc() {
   Ze("audio").innerHTML = "<i>" + xr(x.sound ? "Volume2" : "VolumeX") + "</i>";
 }
 function resetSession() {
+  preferredResident = -1;
   gs();
   aA = HP = yr = zA = vu = H4 = br = ii = 0;
   ze = Ve = Ft = rA = Ti = Zi = kc = Lc = 0;

@@ -423,3 +423,14 @@ body[data-mode="2d"] #intro {
     width: 20px;
   }
 }
+.souvenir {
+  display: block;
+  text-align: center;
+  text-decoration: none;
+  background: #16604e;
+  color: #fff7d7;
+  padding: 12px;
+  margin: 10px 0;
+  font-weight: 900;
+  border-radius: 14px;
+}

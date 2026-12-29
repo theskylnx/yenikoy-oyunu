@@ -18,11 +18,14 @@ function drawCanvasGame(c, w, h) {
     gold = "#ffc447",
     blue = "#187499";
   const labels = [];
-  function label(u, v, name, color = ink, rise = 1.2) {
+  const residents = residentsNow();
+  const day = (x.time % 720) / 720;
+  const dusk = Math.max(0, (day - 0.786) / 0.214);
+  function label(u, v, name, color = ink, rise = 1.2, priority = 0) {
     if (XA) return;
     const a = cx + ((u - ze) * cos - (v - Ve) * sin) * zoom,
       b = cy + ((u - ze) * sin + (v - Ve) * cos - rise) * zoom;
-    if (a > 0 && a < w && b > 10 && b < h) labels.push({ a, b, name, color });
+    if (a > 0 && a < w && b > 10 && b < h) labels.push({ a, b, name, color, priority });
   }
   function box(u, v, s, t, color) {
     c.fillStyle = color;
@@ -58,12 +61,83 @@ function drawCanvasGame(c, w, h) {
   }
   const shadow = (u, v, s, t) => oval(u + 0.12, v + 0.16, s, t, "#203d3d48");
   function tree(u, v, s) {
-    shadow(u + 0.3, v + 0.3, s, s * 0.86);
-    oval(u, v, s, s * 0.94, "#316445");
-    oval(u - 0.08 * s, v - 0.16 * s, s * 0.91, s * 0.84, "#488345");
-    oval(u - 0.32 * s, v - 0.41 * s, s * 0.54, s * 0.45, "#78ab46");
-    oval(u + 0.35 * s, v - 0.23 * s, s * 0.4, s * 0.36, "#669d42");
-    oval(u - 0.1 * s, v + 0.23 * s, s * 0.41, s * 0.25, "#619a41");
+    const sway = Math.sin(time * 1.8 + v) * 0.04 * s;
+    shadow(u + s * (0.8 - day * 1.6), v + 0.53 * s, s * 1.1, s * 0.86);
+    oval(u, v, s, s * 0.94, "#295944");
+    for (let k = 0; k < 8; k++) {
+      const a = k * 2.4 + u,
+        r = k === 7 ? 0 : 0.59 * s;
+      const tx = u + sway + Math.cos(a) * r,
+        tz = v + Math.sin(a) * r - 0.13 * s;
+      oval(tx, tz, s * 0.51, s * 0.49, "#387342");
+      oval(tx - 0.04 * s, tz - 0.11 * s, s * 0.46, s * 0.4, k % 2 ? "#599943" : "#6aab40");
+      oval(tx - 0.12 * s, tz - 0.29 * s, s * 0.22, s * 0.11, "#a2c953", -0.5);
+      if (k % 3 === 1 && zoom > 14) oval(tx + 0.12 * s, tz, s * 0.08, s * 0.086, "#ffbe4f");
+    }
+  }
+  function house({ home, person: name, index }) {
+    if (!near(home.x, home.z, 8)) return;
+    const trim = ["#087f78", "#4464a2", "#98457c", "#33728d", "#af4937"][index];
+    at(home.x, home.z, -home.yaw, () => {
+      // Keep the gate and doorstep clear for the player.
+      box(0, 0.72, 7.4, 3.2, "#849f47");
+      for (let k = 0; k < 6; k++) box(0, k * 0.47, 1.1, 0.39, k % 2 ? "#e5cc97" : "#dabb87");
+      for (const d of [-1, 1]) {
+        box(2.2 * d, 1.94, 2.68, 0.15, wood);
+        for (let k = 0; k < 8; k++) {
+          const u = d * (0.92 + k * 0.37);
+          box(u, 1.92, 0.19, 0.31, "#ffedc3");
+          oval(u, 1.39, 0.31, 0.23, "#407237");
+          oval(u, 1.32, 0.12, 0.12, [paper, gold, "#e25562"][k % 3]);
+        }
+      }
+      tree(3.28, -0.42, 1.31);
+      box(0.38, -1.58, 5.67, 4.94, "#29363655");
+      box(0, -2.12, 5.24, 4.16, wood);
+      box(0, -1.2, 5.08, 2.11, "#ffedbd");
+      box(0, -0.7, 0.89, 1.4, trim);
+      oval(0.27, -0.58, 0.064, 0.064, gold);
+      for (const side of [-1, 1]) {
+        const u = side * 1.53;
+        box(u, -0.81, 1.37, 0.89, trim);
+        box(u, -0.81, 0.87, 0.74, dusk > 0.28 ? "#ffdf75" : "#70bdc9");
+        box(u, -0.81, 0.061, 0.74, paper);
+        box(u, -0.81, 0.87, 0.061, paper);
+        box(u, -0.32, 1.15, 0.12, wood);
+      }
+      box(0, -3.03, 5.72, 3.4, "#803b34");
+      box(0, -3.94, 5.58, 1.46, "#e08745");
+      box(0, -2.35, 5.58, 1.57, "#c55737");
+      for (let k = -9; k <= 9; k++) box(k * 0.29, -3.11, 0.055, 3.18, "#ffbc7777");
+      box(0, -3.18, 5.72, 0.16, "#ffd394");
+      box(1.63, -3.34, 0.66, 0.86, "#873b2e");
+      box(1.63, -3.61, 0.76, 0.53, paper);
+      box(1.63, -3.61, 0.49, 0.31, ink);
+      for (let k = 0; k < 4; k++) {
+        const p = (time * 0.37 + k / 4) % 1;
+        oval(
+          1.63 + 0.66 * p,
+          -3.8 - 2 * p,
+          0.17 + p * 0.32,
+          0.14 + p * 0.22,
+          "rgba(255,248,223," + (1 - p) * 0.44 + ")",
+        );
+      }
+      if (dusk > 0.08) {
+        const glow = c.createRadialGradient(0, 0, 0, 0, 0, 3.7);
+        glow.addColorStop(0, "rgba(255,203,89," + dusk * 0.67 + ")");
+        glow.addColorStop(1, "rgba(255,180,70,0)");
+        oval(0, 0, 3.7, 3.7, glow);
+      }
+    });
+    label(
+      home.x - 2.4 * Math.sin(home.yaw),
+      home.z - 2.4 * Math.cos(home.yaw),
+      name + " · Ev",
+      "#994932",
+      0.42,
+      1,
+    );
   }
   function person(u, v, shirt, hat, walking = false) {
     at(u, v, -yaw, () => {
@@ -112,7 +186,11 @@ function drawCanvasGame(c, w, h) {
   }
   c.save();
   c.lineCap = c.lineJoin = "round";
-  c.fillStyle = "#9dc758";
+  const grass = c.createLinearGradient(0, 0, w, h);
+  grass.addColorStop(0, "#a6ce57");
+  grass.addColorStop(0.53, "#96c44e");
+  grass.addColorStop(1, "#80b854");
+  c.fillStyle = grass;
   c.fillRect(0, 0, w, h);
   c.translate(cx, cy);
   c.scale(zoom, zoom);
@@ -214,9 +292,9 @@ function drawCanvasGame(c, w, h) {
   }
   for (const b of canvasGeography.homes)
     if (visible(b)) {
-      const tint = b.left % 3 < -1 ? "#bf5841" : "#cb7449";
+      const tint = ["#bf5841", "#cb7449", "#bf6847", "#b54c39"][Math.abs(Math.floor(b.left)) % 4];
       c.save();
-      c.translate(0.43, 0.52);
+      c.translate(1.52 * (1 - day * 2), 1.36);
       path(b.p, "#4b413c67");
       c.restore();
       path(b.p, tint);
@@ -225,12 +303,53 @@ function drawCanvasGame(c, w, h) {
       c.beginPath();
       for (const [u, v] of b.p) c.lineTo(u, v);
       c.clip();
+      box(
+        (b.left + b.right) / 2,
+        (b.top + 3 * b.bottom) / 4,
+        b.right - b.left,
+        (b.bottom - b.top) / 2,
+        "#6833345b",
+      );
+      for (let v = b.top; v < b.bottom; v += 0.68)
+        box((b.left + b.right) / 2, v, b.right - b.left, 0.041, "#6b342d66");
       for (let i = b.left; i < b.right; i += 0.52)
         box(i, (b.top + b.bottom) / 2, 0.079, b.bottom - b.top, "#ffd19766");
       box((b.left + b.right) / 2, (b.top + b.bottom) / 2, b.right - b.left, 0.41, "#f3a066");
+      box((b.left + b.right) / 2 + 1, (b.top + b.bottom) / 2 + 0.83, 0.95, 0.95, "#91432c");
+      box((b.left + b.right) / 2 + 1, (b.top + b.bottom) / 2 + 0.64, 0.81, 0.64, paper);
+      box((b.left + b.right) / 2 + 1, (b.top + b.bottom) / 2 + 0.64, 0.53, 0.39, ink);
       c.restore();
     }
+  if (near(-138, 672.4, 7)) {
+    at(-138, 672.4, 0.45, () => {
+      box(0, 0, 10, 10.84, "#e1d8bd");
+      oval(0, 0, 4.6, 4.6, "#566875");
+      oval(0, 0, 4.34, 4.34, "#a9bac5");
+      for (let j = 0; j < 16; j++)
+        path(
+          [
+            [0, 0],
+            [4.35 * Math.cos((j * Math.PI) / 8), 4.35 * Math.sin((j * Math.PI) / 8)],
+          ],
+          "#71818f",
+          0.06,
+        );
+      oval(0, 0, 0.28, 0.28, gold);
+    });
+    label(-138, 672.4, "Yeniköy Camii", blue);
+  }
+  for (const p of [schoolGate, ...streetIndex()])
+    if (near(p.x, p.z)) {
+      const school = p === schoolGate;
+      at(p.x, p.z, -p.yaw, () => {
+        if (school) for (const d of [-1, 1]) box(d * 5, 0, 5.3, 0.23, ink);
+        box(0, 0, school ? 5 : 2.35, 0.23, school ? blue : "#a72536");
+      });
+      label(p.x, p.z, p.name, school ? blue : "#a72536", 0.56);
+    }
   if (near(0, 0, 39)) {
+    for (let j = -3; j <= 3; j++) tree(-11.6, j * 4.2, 1.25 + 0.15 * Math.sin(j));
+    for (let j = -2; j <= 2; j++) tree(10.4 + 0.73 * Math.cos(j), j * 3.5 + 6, 1.29);
     box(0, 0, 11, 26, "#bd8347");
     box(0, 0, 1.87, 26, "#e2b568");
     for (const k of [-1, 1]) {
@@ -340,6 +459,7 @@ function drawCanvasGame(c, w, h) {
       label(p.x, p.z, "336K · " + p.name, blue);
     }
   const village = villageState();
+  residents.forEach(house);
   villagePlaces.forEach((p, i) => {
     if (!near(p.x, p.z, 5)) return;
     at(p.x, p.z, -p.yaw, () => {
@@ -389,8 +509,21 @@ function drawCanvasGame(c, w, h) {
           j % 2 ? red : gold,
         );
     });
-    person(p.x, p.z, [red, blue, "#89407b", blue, red][i], i === 3 ? gold : paper);
-    label(p.x, p.z, p.person + " · " + p.short, village.stage === i ? "#b6581c" : ink, 1.33);
+    if (!residents.some((r) => r.index === i && Math.hypot(r.x - p.x, r.z - p.z) < 3))
+      label(p.x, p.z, p.short, wood, 1.33);
+  });
+  residents.forEach(({ x: u, z: v, index: i, person: name, label: where, walking }) => {
+    if (!near(u, v, 2)) return;
+    const active = i === currentStop();
+    oval(u, v, 0.79, 0.79, active ? "#ffcf5077" : "#fff4bc55");
+    person(
+      u,
+      v,
+      [red, blue, "#89407b", "#06796d", "#bd5637"][i],
+      [paper, "#ebb268", "#f2bac6", gold, "#f9e2a7"][i],
+      walking,
+    );
+    label(u, v, name + " · " + where, active ? "#97491e" : "#225a46", 1.43, active ? 3 : 2);
   });
   if (near(L0, b0)) {
     at(L0, b0, -u0, () => {
@@ -483,7 +616,12 @@ function drawCanvasGame(c, w, h) {
   c.restore();
   c.save();
   if (!XA) {
-    const dusk = Math.max(0, ((x.time % 720) - 566) / 154);
+    const light = c.createRadialGradient(w * 0.39, h * 0.38, 0, w * 0.5, h * 0.5, Math.hypot(w, h) * 0.56);
+    light.addColorStop(0, "#ffea8821");
+    light.addColorStop(0.54, "#ffe88b00");
+    light.addColorStop(1, "#17353957");
+    c.fillStyle = light;
+    c.fillRect(0, 0, w, h);
     if (dusk > 0) {
       c.fillStyle = "rgba(54,37,95," + dusk * 0.38 + ")";
       c.fillRect(0, 0, w, h);
@@ -505,28 +643,38 @@ function drawCanvasGame(c, w, h) {
     c.textAlign = "center";
     c.textBaseline = "middle";
     c.font = "800 " + (w < 550 ? 12 : 14) + "px Nunito, sans-serif";
-    for (const { a, b, name, color } of labels) {
+    for (const { a, b: anchor, name, color, priority } of labels.sort((a, b) => b.priority - a.priority)) {
       const width = c.measureText(name).width + 18;
-      if (
-        b < (compact ? 60 : 80) ||
-        (a - width / 2 < (compact ? 225 : 304) && b < (compact ? 174 : 232)) ||
-        (b > h - (w < 551 && w < h ? 235 : 142) && (a - width / 2 < 152 || a + width / 2 > w - 165)) ||
-        b > h - 83 ||
-        a - width / 2 < 1 ||
-        a + width / 2 > w - 1 ||
-        used.some((t) => Math.abs(a - t.a) < (width + t.width) / 2 + 4 && Math.abs(b - t.b) < 27)
-      )
-        continue;
-      if (Math.abs(b - cy) < zoom && Math.abs(a - cx) < width / 2 + zoom * 0.6 && !busRide) continue;
-      used.push({ a, b, width });
-      c.beginPath();
-      if (c.roundRect) c.roundRect(a - width / 2, b - 12, width, 24, 12);
-      else c.rect(a - width / 2, b - 12, width, 24);
-      c.fillStyle = color;
-      c.fill();
-      stroke(paper, 1.5);
-      c.fillStyle = paper;
-      c.fillText(name, a, b + 0.5);
+      for (const offset of priority ? [0, -29, -58, 36, 65] : [0]) {
+        const b = anchor + offset;
+        if (
+          b < (compact ? 60 : 80) ||
+          (a - width / 2 < (compact ? 225 : 304) && b < (compact ? 174 : 232)) ||
+          (b > h - (w < 551 && w < h ? 235 : 142) && (a - width / 2 < 152 || a + width / 2 > w - 165)) ||
+          b > h - 83 ||
+          a - width / 2 < 1 ||
+          a + width / 2 > w - 1 ||
+          used.some((t) => Math.abs(a - t.a) < (width + t.width) / 2 + 4 && Math.abs(b - t.b) < 27)
+        )
+          continue;
+        if (Math.abs(b - cy) < zoom && Math.abs(a - cx) < width / 2 + zoom * 0.6 && !busRide) continue;
+        used.push({ a, b, width });
+        if (offset) {
+          c.beginPath();
+          c.moveTo(a, b);
+          c.lineTo(a, anchor + 8);
+          stroke(color, 1.8);
+        }
+        c.beginPath();
+        if (c.roundRect) c.roundRect(a - width / 2, b - 12, width, 24, 12);
+        else c.rect(a - width / 2, b - 12, width, 24);
+        c.fillStyle = color;
+        c.fill();
+        stroke(paper, 1.5);
+        c.fillStyle = paper;
+        c.fillText(name, a, b + 0.5);
+        break;
+      }
     }
   }
   c.restore();

@@ -129,7 +129,7 @@ function Ii() {
 }
 function X4(i, e) {
   if (
-    villagePlaces.some((p) => Math.hypot(i - p.x, e - p.z) < (bt ? 1.8 : 0.64)) ||
+    residentsNow().some((p) => Math.hypot(i - p.x, e - p.z) < Math.min(bt ? 1.8 : 0.64, c0(p.x, p.z))) ||
     i < -3720 ||
     i > 1940 ||
     e > 7300 ||

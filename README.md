@@ -12,7 +12,11 @@
 
 ## Oyun
 
-Köy hayatı düğmesiyle Emine’nin araka bostanından başlayın. Köy kahvesi, Mimoza Sokağı ve kıyıda yapılan seçimler meydandaki düğünü ve sonraki siparişleri etkiler. Yön oku hedefin kuş uçuşu yönünü verir. Haritada 336K sekmesinden durak seçip duraktaki 336K düğmesiyle yolculuğa çıkabilirsiniz.
+Köy hayatı düğmesiyle Emine’yi bulun. Beş komşunun evi, işi ve yürüyüş güzergâhı ayrı. Yolda olan komşuya gidebilir veya varışını bekleyebilirsiniz. Köy saati ile günü ileri sarın. 18.20’de kahvede çay servisi açılır. Her gün değişen beş siparişi hatırlayın. Kartpostal düğmesi o anki oyun görüntüsünü PNG olarak indirir.
+
+Haritadaki Sokak rehberi, Yeniköy ve çevresindeki 50 adlandırılmış yola ve okula götürür. Tabelalar yol geometrisine göre yerleştirilmiştir. Ev atamaları, okul kapısı ve karakter rotaları temsili olarak tasarlanmıştır. [MEB](https://arnavutkoyyenikoyilkokulu.meb.k12.tr/) okulun adını Yeniköy İlkokulu, adresini Hilim Sokak No 6 olarak veriyor. [Arnavutköy Belediyesi](https://arnavutkoy.bel.tr/arnavutkoy/mahalleler/yenikoy-mahallesi) mahalledeki okullar ve camileri listeliyor.
+
+ Köy kahvesi, Mimoza Sokağı ve kıyıda yapılan seçimler meydandaki düğünü ve sonraki siparişleri etkiler. Yön oku hedefin kuş uçuşu yönünü verir. Haritada 336K sekmesinden durak seçip duraktaki 336K düğmesiyle yolculuğa çıkabilirsiniz.
 
 Dokuz çiftlik ve kıyı görevine sol üstteki karttan ulaşılır. Yeni sezon para, hayvanlar, ürünler, komşuluk ve balık rekorlarını korur.
 
@@ -26,6 +30,6 @@ Dokuz çiftlik ve kıyı görevine sol üstteki karttan ulaşılır. Yeni sezon 
 
 `node build.cjs` komutu `src` dizinindeki oyun kodunu, CSS’i ve arazi bölümlerini `dist/index.html` içindeki işaretlenmiş alanlara yerleştirir ve JavaScript sözdizimini denetler. HTML aynı zamanda özgün gömülü motor, harita, sesler, dokular ve fontlar için ana şablondur. Derlemeden önce silmeyin. `dist/yenikoy-map.json` gömülü haritanın inceleme kopyasıdır.
 
-Tarayıcı testleri için Node.js, Chrome ve `npm install --no-save --no-package-lock playwright-core` gerekir. `node --test tests/game.cjs` ile çalıştırın. Chrome standart konumda değilse CHROME_PATH değişkenini ayarlayın. Her test geçici bir tarayıcı profili açar.
+Tarayıcı testleri için Node.js, Chrome ve `npm install --no-save --no-package-lock playwright-core` gerekir. `node --test --test-concurrency=1 tests/game.cjs tests/linux.cjs` ile çalıştırın. Chrome standart konumda değilse CHROME_PATH değişkenini ayarlayın. Her test geçici bir tarayıcı profili açar.
 
 Her geliştirici ayrı bir dalda çalışır. Test edilen değişiklikler Pull Request ile main dalına alınır. GitHub ve Sites yayınları birbirinden bağımsızdır.

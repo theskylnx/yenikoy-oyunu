@@ -1,7 +1,35 @@
 // Local +Z faces the visitor. Bake fixed props into one mesh per place.
 const villageScenes = new Map();
+const residentActors = new Map();
+const residentHomes = new Map();
 
 function drawVillage(time, playerX, playerZ, places, progress) {
+  drawStreetSigns();
+  // Actors have their own scene graph. Hiding a workplace never hides a walker.
+  for (const resident of residentsNow()) {
+    const { index, home, x, z, yaw, person } = resident;
+    let actor = residentActors.get(index);
+    const distance = Math.hypot(x - playerX, z - playerZ);
+    if (distance < 76) {
+      if (!actor) {
+        actor = createVillageScene({ id: "resident", name: person, index, x, z, yaw });
+        residentActors.set(index, actor);
+      }
+      actor.root.visible = true;
+      actor.root.position.set(x, F6(x, z), z);
+      actor.root.rotation.y = yaw;
+      for (const update of actor.motion) update(time + index * 1.15, false, 0, resident);
+    } else if (actor) actor.root.visible = false;
+    let door = residentHomes.get(index);
+    if (Math.hypot(home.x - playerX, home.z - playerZ) < 98) {
+      if (!door) {
+        door = createVillageScene({ ...home, id: "home", name: person, index });
+        residentHomes.set(index, door);
+      }
+      door.root.visible = true;
+      for (const update of door.motion) update(time);
+    } else if (door) door.root.visible = false;
+  }
   for (const place of places) {
     let scene = villageScenes.get(place.id);
     const distance = Math.hypot(place.x - playerX, place.z - playerZ);
@@ -22,7 +50,7 @@ function drawVillage(time, playerX, playerZ, places, progress) {
   }
 }
 
-function createVillageScene({ id, name, x, z, yaw = 0 }) {
+function createVillageScene({ id, name, x, z, yaw = 0, index }) {
   const base = F6(x, z);
   const root = ce(Me, x, base, z, yaw);
   const props = ce(root);
@@ -76,11 +104,14 @@ function createVillageScene({ id, name, x, z, yaw = 0 }) {
     const skin = style === "fisher" ? 0xc78557 : 0xe7ab79;
     const hair = style === "elder" || style === "fisher" ? 0xd9d7ca : 0x59392a;
     const wrapped = style === "elder" || style === "grower";
-    const legs = ce(person),
+    const limbs = [],
+      legs = ce(person),
       body = ce(person, 0, 0.7);
     for (const side of sides) {
-      H(legs, navy, side * 0.128, 0.39, 0, 0.101, 0.66, 0.122);
-      oval(legs, 0x51382a, side * 0.128, 0.08, 0.05, 0.127, 0.09, 0.181);
+      const hip = ce(person, side * 0.128, 0.7, 0);
+      H(hip, navy, 0, -0.31, 0, 0.101, 0.66, 0.122);
+      oval(hip, 0x51382a, 0, -0.62, 0.05, 0.127, 0.09, 0.181);
+      limbs.push(At(hip));
     }
     if (wrapped) {
       H(legs, navy, 0, 0.46, 0, 0.346, 0.62, 0.239);
@@ -130,13 +161,23 @@ function createVillageScene({ id, name, x, z, yaw = 0 }) {
     sleeve(other);
     other.rotation.z = dancer ? 1.63 : 0.08;
     arm.removeFromParent();
+    other.removeFromParent();
     At(arm);
+    At(other);
     At(legs);
     At(body);
-    body.add(arm);
+    body.add(arm, other);
     person.scale.setScalar(style === "elder" ? 0.9 : 0.97);
     person.visible = !dancer;
-    motion.push((time, wedding) => {
+    const tea = dancer ? null : ce(other, 0, -0.54, 0);
+    if (tea) {
+      H(tea, cream, 0, 0, 0, 0.103, 0.011);
+      H(tea, 0xa43919, 0, 0.049, 0, 0.058, 0.083, 0.033);
+      H(tea, 0x912b11, 0, 0.126, 0, 0.033, 0.073, 0.053);
+      H(tea, cream, 0, 0.166, 0, 0.055, 0.009);
+      At(tea);
+    }
+    motion.push((time, wedding, chairs, resident) => {
       if (dancer && !wedding) {
         person.visible = false;
         return;
@@ -148,6 +189,27 @@ function createVillageScene({ id, name, x, z, yaw = 0 }) {
       body.rotation.z = dancer ? beat * 0.109 : 0;
       const wave = Math.max(0, Math.sin(time * 0.89 + u)) ** 3;
       arm.rotation.z = dancer ? -1.66 : -0.12 - wave * (2.23 + 0.29 * Math.sin(time * 10));
+      if (!resident) return;
+      const walking = resident.walking,
+        talking = resident.phase === "coffee";
+      const stride = walking ? Math.sin(time * 7.5) : 0;
+      limbs[0].rotation.x = stride * 0.48;
+      limbs[1].rotation.x = -stride * 0.48;
+      legs.rotation.x = stride * 0.09;
+      tea.visible = talking;
+      if (walking) {
+        body.position.y = 0.7 + Math.abs(stride) * 0.036;
+        body.rotation.y = stride * 0.127;
+        arm.rotation.z = -0.08;
+      }
+      arm.rotation.x = walking ? -stride * 0.52 : talking ? -0.75 - beat * 0.28 : -0.23;
+      other.rotation.x = talking ? -1.43 - wave * 0.58 : stride * 0.52;
+      if (talking) {
+        arm.rotation.z = -0.27 - 0.25 * wave;
+        body.rotation.y = 0.25 * Math.sin(time * 1.6);
+        other.rotation.z = -0.18;
+        tea.quaternion.copy(other.quaternion).invert();
+      } else other.rotation.z = 0.08;
     });
   }
 
@@ -165,7 +227,6 @@ function createVillageScene({ id, name, x, z, yaw = 0 }) {
 
   function garden() {
     sign("#306642");
-    villager(0, 0, 0, "grower", teal, 0xb53e4e);
     for (const side of sides) {
       for (let row = 0; row < 2; row++) {
         const u = side * (0.92 + row * 1.07);
@@ -204,9 +265,7 @@ function createVillageScene({ id, name, x, z, yaw = 0 }) {
 
   function coffee() {
     sign("#8d362b");
-    villager(-0.16, 0, 0.17, "host", navy, red);
-    villager(1.23, -0.68, -0.48, "guest", 0x5e8a55, cream);
-    const table = anchor(1.14, 0.22, -0.14);
+    const table = anchor(2.35, 0.22, -0.14);
     H(table, iron, 0, 0.387, 0, 0.076, 0.748);
     H(table, iron, 0, 0.041, 0, 0.317, 0.082, 0.201);
     S(table, wood, 0, 0.763, 0, 1.03, 0.084, 0.932);
@@ -223,17 +282,16 @@ function createVillageScene({ id, name, x, z, yaw = 0 }) {
       H(table, 0x9e3615, u, 0.942, 0, 0.031, 0.065, 0.049);
       H(table, cream, u, 0.977, 0, 0.05, 0.007);
     }
-    seat(1.37, 1.123, 0.194);
-    seat(2.03, 0.056, -0.43);
-    const board = anchor(-1.19, -0.18);
+    seat(2.27, 1.123, 0.194);
+    seat(3.13, 0.056, -0.43);
+    const board = anchor(-2.19, -0.18);
     for (const side of sides) S(board, honey, side * 0.379, 0.55, 0, 0.062, 1.23, 0.071);
     S(board, honey, 0, 0.762, 0, 0.869, 0.699, 0.11);
-    vA(root, -1.19, floor(-1.19, -0.18) + 0.762, -0.12, 0.81, 0.643, ["ÇAY", "KAHVE", "OKEY"], "#23413d");
+    vA(root, -2.19, floor(-2.19, -0.18) + 0.762, -0.12, 0.81, 0.643, ["ÇAY", "KAHVE", "OKEY"], "#23413d");
   }
 
   function figs() {
     sign("#883e57");
-    villager(0, 0, -0.164, "elder", 0xa94849, 0x71458e);
     const tree = anchor(-3.1, -2.1);
     H(tree, wood, 0, 0.958, 0, 0.202, 2.36, 0.122);
     for (let i = 0; i < 7; i++) {
@@ -274,7 +332,6 @@ function createVillageScene({ id, name, x, z, yaw = 0 }) {
 
   function square() {
     sign("#9a342d");
-    villager(0, 0, 0, "guest", navy, red);
     const rows = [ce(root), ce(root), ce(root)];
     for (const side of sides) {
       for (let i = 0; i < 5; i++) {
@@ -328,7 +385,6 @@ function createVillageScene({ id, name, x, z, yaw = 0 }) {
 
   function shore() {
     sign("#1d5573");
-    villager(0, 0, 0, "fisher", 0x356796, gold);
     const net = anchor(-1.32, -0.253, 0.21);
     for (const side of sides) H(net, wood, side * 0.714, 0.624, 0, 0.041, 1.755);
     const point = (i, j) => [i * 0.117, 1.19 + i * i * 0.006 - j * 0.128, Math.sin(j * 0.339) * 0.132];
@@ -358,7 +414,100 @@ function createVillageScene({ id, name, x, z, yaw = 0 }) {
     for (let i = 0; i < 6; i++) H(basket, wood, 0, i * 0.101 + 0.086, 0, 0.29 + i * 0.022, 0.024);
   }
 
-  ({ garden, coffee, fig: figs, square, shore })[id]();
+  function resident() {
+    const wardrobe = [
+      ["grower", teal, 0xb53e4e],
+      ["host", navy, red],
+      ["elder", 0xa94849, 0x71458e],
+      ["fisher", 0x356796, gold],
+      ["guest", 0x843342, cream],
+    ];
+    villager(0, 0, 0, ...wardrobe[index]);
+  }
+
+  function lantern(u, v, height) {
+    const post = anchor(u, v);
+    H(post, iron, 0, height / 2 - 0.12, 0, 0.043, height + 0.26);
+    H(post, iron, 0, 0.155, 0, 0.119, 0.44, 0.079);
+    H(post, iron, 0, height, 0, 0.134, 0.078, 0.176);
+    H(post, iron, 0, height + 0.42, 0, 0.221, 0.129, 0.041, 8);
+    oval(post, honey, 0, height + 0.51, 0, 0.049);
+    for (const side of sides)
+      st(post, iron, [side * 0.115, height, 0], [side * 0.167, height + 0.38, 0], 0.013);
+    const light = new Ie.MeshBasicMaterial({ color: 0xffe3a7 });
+    const globe = H(root, light, u, floor(u, v) + height + 0.194, v, 0.113, 0.34, 0.162, 8);
+    globe.castShadow = false;
+    motion.push((t) => light.color.setRGB(1, 0.77 + 0.045 * Math.sin(t * 2.15 + u), 0.39));
+  }
+
+  function planter(u, v) {
+    const pot = anchor(u, v);
+    H(pot, 0xac5033, 0, 0.174, 0, 0.21, 0.45, 0.304);
+    H(pot, 0xe48956, 0, 0.397, 0, 0.335, 0.075);
+    H(pot, 0x5f4029, 0, 0.44, 0, 0.294, 0.027);
+    for (let j = 0; j < 7; j++) {
+      const a = j * 2.4,
+        dx = 0.251 * Math.cos(a),
+        dz = 0.241 * Math.sin(a);
+      const height = 0.68 + 0.158 * Math.sin(a + u);
+      st(pot, 0x458237, [0, 0.437, 0], [dx, height, dz], 0.017);
+      oval(pot, j % 2 ? 0x729f34 : 0x428343, dx, 0.551, dz, 0.128, 0.072, 0.071, a);
+      oval(pot, [red, gold, cream, 0xe55984][j % 4], dx, height, dz, 0.097, 0.067, 0.086);
+      oval(pot, gold, dx, height + 0.059, dz, 0.036);
+    }
+  }
+
+  function home() {
+    lantern(-1.04, -0.18, 1.98);
+    planter(1.12, -0.16);
+    planter(1.64, -0.39);
+    const post = anchor(-1.04, -0.18);
+    S(post, honey, 0, 1.433, 0.05, 1.045, 0.442, 0.096);
+    vA(
+      root,
+      -1.04,
+      floor(-1.04, -0.18) + 1.433,
+      -0.073,
+      0.985,
+      0.387,
+      [name.toLocaleUpperCase("tr-TR")],
+      ["#23694c", "#824038", "#823359", "#235576", "#754534"][index],
+    );
+    for (const side of sides) {
+      S(props, wood, side * 1.7, floor(side * 1.7, -0.6) + 0.197, -0.6, 1.29, 0.096, 0.107);
+      for (let i = 0; i < 6; i++) {
+        const u = side * (1.12 + i * 0.22);
+        S(props, cream, u, floor(u, -0.6) + 0.25, -0.609, 0.136, 0.691, 0.069);
+      }
+    }
+  }
+
+  function courtyard() {
+    for (const side of sides) {
+      lantern(side * 3.72, 1.17, 2.71);
+      planter(side * 3.18, 1.52);
+      planter(side * 3.88, 0.63);
+    }
+    for (let j = -4; j < 6; j++) {
+      for (let i = -5; i < 6; i++) {
+        const u = i * 0.682 + (j % 2) * 0.318,
+          v = j * 0.574;
+        S(
+          props,
+          [0xe2c69d, 0xd1b491, 0xd8bc99][(i + j + 12) % 3],
+          u,
+          floor(u, v) - 0.091,
+          v,
+          0.669,
+          0.231,
+          0.563,
+        );
+      }
+    }
+  }
+
+  ({ garden, coffee, fig: figs, square, shore, resident, home })[id]();
+  if (id === "coffee" || id === "square") courtyard();
   At(props);
   return { root, motion };
 }

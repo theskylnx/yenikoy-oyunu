@@ -1,0 +1,30 @@
+name: Ubuntu Chrome
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  game:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - name: Chrome ve Playwright
+        run: |
+          google-chrome --version
+          echo "CHROME_PATH=$(command -v google-chrome)" >> "$GITHUB_ENV"
+          npm install --no-save --no-package-lock --ignore-scripts playwright-core@1.66.1
+      - name: Oyunu derle
+        run: node build.cjs
+      - name: Oynanış ve günlük rutinler
+        run: node --test --test-concurrency=1 tests/game.cjs tests/linux.cjs

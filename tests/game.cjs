@@ -178,15 +178,18 @@ async function neighborhood({ page, press, action, key, save, travel }) {
   assert.equal((await save()).honey, 3);
   await press("#village");
   await key("visit");
+  if (await page.locator('#overlay [data-key="wait"]').isVisible()) await key("wait");
   await action("Konuş");
   for (const pod of ["pod3", "pod0", "pod1", "pod2"]) await key(pod);
   await key("save");
   for (const choice of ["tea", "honey", "give"]) {
     await key("next");
+    if (await page.locator('#overlay [data-key="wait"]').isVisible()) await key("wait");
     await action("Konuş");
     await key(choice);
   }
   await key("next");
+  if (await page.locator('#overlay [data-key="wait"]').isVisible()) await key("wait");
   for (let i = 0; i < 3; i++) {
     await action("Konuş");
     await key("chair");
@@ -204,6 +207,7 @@ async function neighborhood({ page, press, action, key, save, travel }) {
   await key("sleep");
   await press("#village");
   await key("visit");
+  if (await page.locator('#overlay [data-key="wait"]').isVisible()) await key("wait");
   await action("Konuş");
   await key("give");
   assert.equal((await save()).village.orders, 1);

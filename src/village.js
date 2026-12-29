@@ -75,6 +75,9 @@ function villageState() {
       orders: count(v.orders, 99999),
       served: count(v.served, villageDay()),
       harvest: count(v.harvest, villageDay()),
+      teaDay: count(v.teaDay, villageDay()),
+      rounds: count(v.rounds, 999999),
+      bestTea: count(v.bestTea, 5),
       following: v.following === true,
     };
   }
@@ -126,41 +129,23 @@ function currentStop() {
   const v = villageState();
   return v.stage < 5 ? v.stage : (villageDay() - 1) % villagePlaces.length;
 }
-function nearbyVillager() {
-  return villagePlaces.findIndex((p) => c0(p.x, p.z) < 5.6);
-}
-function travelVillage(id) {
-  if (zA || (XA && i2(wi) === false)) return;
-  const p = villagePlaces.find((p) => p.id === id);
-  if (!p) return;
-  gs();
-  aA = ii = br = Ti = Zi = 0;
-  PA = w0 = VA = bt = false;
-  ri = 100;
-  Ft = p.yaw;
-  const distance = Kt.aspect < 0.8 ? 5.25 : 4.55;
-  ze = p.x + Math.sin(Ft) * distance;
-  Ve = p.z + Math.cos(Ft) * distance;
-  _A = Math.atan2(F6(ze, Ve) - F6(p.x, p.z) + (Kt.aspect < 0.8 ? 0.14 : 0.38), distance);
-  if (Math.hypot(ze - L0, Ve - b0) < 2.5) {
-    L0 = -3.94;
-    b0 = -4.05;
-    u0 = -2.17;
-  }
-  t0();
-  oA();
-  Yt(p.name + " • " + p.person + " ile konuş");
-}
-
 // Sokak adı için yakındaki yol üzerindeki en kısa izdüşümü bul.
-const streets = dA.roads.flatMap(([name, width, path]) =>
-  !name
+const streets = dA.roads.flatMap(([rawName, width, path]) =>
+  !rawName
     ? []
     : path.slice(1).map(([x, z], i) => {
         const [x0, z0] = path[i],
           dx = x - x0,
           dz = z - z0;
-        return { name, x0, z0, dx, dz, length: dx * dx + dz * dz || 1, radius: width / 2 + 5 };
+        return {
+          name: rawName === "Hillim Sokağı" ? "Hilim Sokağı" : rawName,
+          x0,
+          z0,
+          dx,
+          dz,
+          length: dx * dx + dz * dz || 1,
+          radius: width / 2 + 5,
+        };
       }),
 );
 let checkStreetAt = 0,
@@ -168,7 +153,7 @@ let checkStreetAt = 0,
 function updateVillageHud() {
   const v = villageState(),
     stop = currentStop(),
-    p = villagePlaces[stop];
+    p = residentsNow()[stop];
   const button = Ze("village"),
     hint = button.lastElementChild;
   let label = v.stage === 5 ? (v.served === villageDay() ? "Gün tamam" : "Günün işi") : p.person;
@@ -199,7 +184,7 @@ function updateVillageHud() {
     }
   }
   const near = nearbyVillager();
-  if (near >= 0) T0("area", villagePlaces[near].name);
+  if (near >= 0) T0("area", residentsNow()[near].person);
   else if (streetName && !VA) T0("area", streetName);
 }
 let lastStreetX = 0,
@@ -208,6 +193,8 @@ function villageBook() {
   const v = villageState(),
     stop = currentStop(),
     p = villagePlaces[stop],
+    people = residentsNow(),
+    target = people[stop],
     done = v.stage === 5,
     today = done && v.served === villageDay();
   const order = villageOrders[stop];
@@ -238,19 +225,36 @@ function villageBook() {
           : "Düğün için elden ele bir sofra kur. " + p.person + " seni bekliyor.") +
       "</p></div>" +
       (!today
-        ? He("visit", action ? p.person + " ile konuş" : p.name + " • Git", p.icon) +
+        ? He(
+            "visit",
+            action ? p.person + " ile konuş" : p.person + " · " + target.label + " • Git",
+            p.icon,
+          ) +
           He(
             "track",
-            v.following ? "Yönü gizle" : "Yürüyerek bul • " + Math.round(c0(p.x, p.z)) + " m",
+            v.following ? "Yönü gizle" : "Yürüyerek bul • " + Math.round(c0(target.x, target.z)) + " m",
             "Compass",
             "blue",
           )
         : "") +
+      '<div class="grid">' +
+      He("clock", "Köy saati", "Sun", "blue") +
+      He("photo", "Kartpostal", "Camera", "blue") +
+      "</div>" +
+      (people.every((p) => p.phase === "coffee") && v.teaDay !== villageDay()
+        ? He("serve", "Çay servisi • Oyna", "Heart")
+        : "<small>18.20’de kahvede çay servisi • Rekor " + v.bestTea + "/5</small>") +
       '<div class="v-list">' +
       villagePlaces
         .map(
           (place, i) =>
-            '<button data-key="place' +
+            '<button data-phase="' +
+            people[i].phase +
+            '" data-x="' +
+            people[i].x +
+            '" data-z="' +
+            people[i].z +
+            '" data-key="place' +
             i +
             '" class="' +
             (i === stop && !today ? "active" : "") +
@@ -259,7 +263,7 @@ function villageBook() {
             "</i><span>" +
             place.person +
             " · " +
-            place.name +
+            people[i].label +
             "<small>" +
             (i < v.stage ? notes[i] : place.job) +
             "</small></span><b>" +
@@ -273,6 +277,12 @@ function villageBook() {
       (done ? v.orders + " sipariş teslim ettin." : "İşler kaldığın yerden devam eder.") +
       "</small>",
     (key) => {
+      if (key === "clock") return villageClock();
+      if (key === "photo") return postcard();
+      if (key === "serve") {
+        if (c0(-144, 683) > 7) travelVillage("coffee");
+        return coffeeRound();
+      }
       if (key === "track") {
         v.following = !v.following;
         t0();
@@ -333,7 +343,14 @@ function finishVillage(index, hearts, cash, reply) {
       (next ? He("next", next.name + " • " + next.person, "MapPin") : He("close", "Meydana dön", "House")) +
       He("book", "Köy hayatı", "NotebookTabs", "blue") +
       (next ? He("close", "Burada kal", "", "blue") : ""),
-    (k) => (k === "book" ? villageBook() : k === "next" ? travelVillage(next.id) : t0()),
+    (k) =>
+      k === "book"
+        ? villageBook()
+        : k === "next"
+          ? travelVillage(next.id)
+          : !next
+            ? arriveAt(villagePlaces[4], -1, "Düğün başladı!")
+            : t0(),
   );
 }
 function villageTalk(index, message = "") {
@@ -342,10 +359,19 @@ function villageTalk(index, message = "") {
     v = villageState();
   const talk = (line, controls, go) => {
     wA(
-      p.person + " • " + p.name,
+      p.person + " • " + residentsNow()[index].label,
       '<div class="v-quote"><i>' +
         xr(p.icon) +
         "</i><p>" +
+        (residentsNow()[index].phase === "coffee"
+          ? [
+              "Şu deniz havası çayı da tatlandırıyor. ",
+              "Bir sandalye de sana çekelim. ",
+              "Bugün fırında kalanları masaya getirdim. ",
+              "Ağları serdim, nihayet ayaklarımı uzattım. ",
+              "Bir el daha oynarız, değil mi? ",
+            ][index]
+          : "") +
         line +
         "</p></div>" +
         (message ? '<div class="v-note">' + message + "</div>" : "") +

@@ -24,6 +24,7 @@ function _i(satellite = false, page) {
   const bus = page === "bus",
     stop = currentStop();
   const state = villageState();
+  const residents = residentsNow();
   const upcoming = state.stage < villagePlaces.length || state.served !== villageDay();
   const first =
     page === "air"
@@ -35,12 +36,14 @@ function _i(satellite = false, page) {
           : [0, 4, 6, 5, 12, 13];
   const points = [...new Set([...first, ...Lr.keys()])];
   const go = (key) => {
+    if (key === "streets") return streetDirectory();
     if (key.startsWith("stop/")) return visitPlatform(Number(key.slice(5)));
     if (key === "layer") return _i(!satellite, page);
     if (key === "help") return Cu();
     if (key === "bel") return Rr();
     if (Object.hasOwn(regions, key)) return _i(satellite, key);
     if (key.startsWith("v/")) return travelVillage(villagePlaces[Number(key.slice(2))].id);
+    if (key.startsWith("home/")) return visitHome(Number(key.slice(5)));
     e0(Number(key));
   };
   wA(
@@ -78,16 +81,21 @@ function _i(satellite = false, page) {
       (satellite && page === "west"
         ? "<small>Uydu görüntüsünün dışında kalan liman yol haritasıyla gösterilir.</small>"
         : "") +
+      He("streets", "Sokak rehberi", "MapPin", "blue") +
       '<h2>Köyde buluş</h2><div class="atlas-grid">' +
-      villagePlaces
-        .map((place, index) =>
+      residents
+        .map(({ person, index, label }) =>
           He(
             "v/" + index,
-            place.person + " · " + place.name,
-            place.icon,
+            person + " · " + label,
+            villagePlaces[index].icon,
             upcoming && index === stop ? "" : "blue",
           ),
         )
+        .join("") +
+      '</div><h2>Komşu evleri</h2><div class="atlas-grid">' +
+      residents
+        .map(({ person, index }) => He("home/" + index, person + " · Ev", "House", "blue"))
         .join("") +
       '</div><div class="maphead"><h2>Hızlı ulaşım</h2>' +
       He("bel", "Tanıtım rotası", "MapPin") +
@@ -257,7 +265,7 @@ function _i(satellite = false, page) {
     if (here) reserve(px - 10, py - 10, 20, 20);
     const notes = [
       here ? "Kırmızı ok sensin." : "Konumun bu alanın dışında.",
-      bus ? "Mor çizgi 336K güzergâhı." : "Bir yere gitmek için koyu etikete dokun.",
+      bus ? "Mor çizgi 336K güzergâhı." : "Kiremit rengi evleri, yeşil komşuları gösterir.",
     ];
     if (satellite && !loaded) notes.push("Uydu görüntüsü henüz hazır değil.");
     Ze("atlas-note").textContent = notes.join(" ");
@@ -283,15 +291,12 @@ function _i(satellite = false, page) {
               ? [5]
               : [4, 0, 6, 12, 5];
       if (page === "center" || page === "coast" || page === "home") {
-        villagePlaces.forEach((place, index) => {
-          if (page === "home" && index !== stop) return;
-          pin(
-            place.short || place.name,
-            place.x,
-            place.z,
-            "v/" + index,
-            upcoming && index === stop ? "#85451c" : "#225a46",
-          );
+        const ordered = [...residents].sort((a, b) => Number(b.index === stop) - Number(a.index === stop));
+        ordered.forEach(({ person, index, x, z }) => {
+          pin(person, x, z, "v/" + index, upcoming && index === stop ? "#467319" : "#225a46");
+        });
+        ordered.forEach(({ person, index, home }) => {
+          pin(person + " · Ev", home.x, home.z, "home/" + index, "#994932");
         });
       }
       for (const i of visible) {
@@ -323,7 +328,22 @@ function _i(satellite = false, page) {
         }
       }
     }
-    for (const { x, y, color } of pins) circle(x, y, 4.5, color);
+    for (const { x, y, color, key } of [...pins].reverse()) {
+      if (key.startsWith("home/")) {
+        ctx.beginPath();
+        ctx.moveTo(x - 6, y - 1);
+        ctx.lineTo(x, y - 7);
+        ctx.lineTo(x + 6, y - 1);
+        ctx.lineTo(x + 6, y + 6);
+        ctx.lineTo(x - 6, y + 6);
+        ctx.closePath();
+        ctx.fillStyle = color;
+        ctx.fill();
+        ctx.strokeStyle = "#fffdf1";
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+      } else circle(x, y, 4.5, color);
+    }
     function label(name, x, z, color = "#364a3d", angle = 0) {
       const w = ctx.measureText(name).width + 6;
       const width = Math.abs(Math.cos(angle)) * w + Math.abs(Math.sin(angle)) * 16;
@@ -344,7 +364,7 @@ function _i(satellite = false, page) {
     if (page === "center") {
       for (const [name, x, z] of [
         ["Merkez Camii", -138, 672],
-        ["Örfi Çetinkaya İlkokulu", -247, 559],
+        ["Yeniköy İlkokulu", -247, 559],
         ["Seyir Terası", -202, 547],
       ]) {
         const shift = ctx.measureText(name).width / 2 + 10;
