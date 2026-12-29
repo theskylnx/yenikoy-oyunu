@@ -98,6 +98,10 @@ function Vv() {
   }
   showBusStops();
   busView();
+  daylight();
+  streetFurniture();
+  drawHouseDetail();
+  drawBeachDetail();
   drawVillage(rA, ze, Ve, villagePlaces, villageState());
   (E9(ze, Ve, rA), V6(ze, Ve, rA, aA), ko.render(Me, Kt));
 }

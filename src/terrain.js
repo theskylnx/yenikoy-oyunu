@@ -20,7 +20,8 @@ function refine(axis, from, to, step) {
   for (let value = from; value <= to; value += step) inside.push(value);
   return inside.sort((a, b) => a - b);
 }
-A = refine(A, -325, -100, 5);
+A = refine(A, -520, 180, 5);
+r = refine(r, -380, 80, 5);
 r = refine(r, 525, 825, 5);
 for (let P of r)
   for (let l of A) {
@@ -28,13 +29,13 @@ for (let P of r)
       u = It(l, P),
       h = i.length / 3;
     i.push(l, u, P);
-    let g = new x0(c < 30 ? "#ffe1a0" : P > 2750 ? "#97b962" : "#9bcf45");
+    let g = new x0(c < 30 ? "#e5c992" : P > 2750 ? "#97b962" : "#9dba72");
     if (
       (c > 0 && c < 6 && g.set("#f5c47f"),
       c >= 30 &&
         P < 2750 &&
         g.lerp(
-          new x0("#5aaa45"),
+          new x0("#739142"),
           wt(0.28 + 0.16 * me(l * 0.025) + 0.13 * nt(P * 0.064) + 0.08 * me(l * 0.4 + P)),
         ),
       g.multiplyScalar(0.94 + ke() * 0.1),
@@ -45,5 +46,33 @@ for (let P of r)
       t.push(p - 1, h - 1, h, p - 1, h, p);
     }
   }
+// Fit the rendered verges to the centre-line grades of the original road mesh.
+// The height sampler and saved world coordinates remain unchanged.
+for (const [, width, points] of dA.roads) {
+  if (width < 4) continue;
+  for (let k = 1; k < points.length; k++) {
+    const [x, z] = points[k - 1],
+      [u, v] = points[k],
+      dx = u - x,
+      dz = v - z,
+      length = Math.hypot(dx, dz);
+    if (!length || x < -650 || x > 550 || z < -580 || z > 1090) continue;
+    const margin = width / 2 + 5;
+    for (let row = 0; row < r.length; row++) {
+      const p = r[row];
+      if (p < Math.min(z, v) - margin || p > Math.max(z, v) + margin) continue;
+      for (let col = 0; col < A.length; col++) {
+        const q = A[col];
+        if (q < Math.min(x, u) - margin || q > Math.max(x, u) + margin) continue;
+        const t = wt(((q - x) * dx + (p - z) * dz) / (length * length));
+        const dist = Math.hypot(q - x - t * dx, p - z - t * dz);
+        if (dist >= margin) continue;
+        const index = (row * A.length + col) * 3 + 1;
+        const grade = It(x + t * dx, z + t * dz);
+        i[index] = Math.min(i[index], LA(i[index], grade - 0.08, wt((margin - dist) / 3)));
+      }
+    }
+  }
+}
 d5 = seedBeforeGround;
 for (let k = 0; k < originalSize; k++) ke();

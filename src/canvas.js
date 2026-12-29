@@ -1,5 +1,37 @@
 // World units are metres. Rotate the map around the player, keeping text upright.
 let canvasGeography;
+// Keep the roof aligned with the longest mapped wall. Projecting all corners
+// into the wall's frame also works for the irregular annexes in the village.
+function roofFrame(points) {
+  let angle = 0,
+    longest = 0;
+  for (let i = 1; i < points.length; i++) {
+    const dx = points[i][0] - points[i - 1][0],
+      dz = points[i][1] - points[i - 1][1];
+    const length = dx * dx + dz * dz;
+    if (length > longest) {
+      longest = length;
+      angle = Math.atan2(dz, dx);
+    }
+  }
+  const cos = Math.cos(angle),
+    sin = Math.sin(angle);
+  const us = points.map(([x, z]) => x * cos + z * sin),
+    vs = points.map(([x, z]) => z * cos - x * sin);
+  const lo = Math.min(...us),
+    hi = Math.max(...us),
+    top = Math.min(...vs),
+    bottom = Math.max(...vs);
+  const u = (lo + hi) / 2,
+    v = (top + bottom) / 2;
+  let a = (hi - lo) / 2,
+    b = (bottom - top) / 2;
+  if (a < b) {
+    [a, b] = [b, a];
+    angle += Math.PI / 2;
+  }
+  return { x: u * cos - v * sin, z: u * sin + v * cos, angle, a, b };
+}
 function drawCanvasGame(c, w, h) {
   const cx = w / 2,
     cy = h * (XA ? 0.5 : 0.55),
@@ -171,7 +203,11 @@ function drawCanvasGame(c, w, h) {
       bottom: Math.max(...p.map((q) => q[1])),
     });
     canvasGeography = {
-      roads: dA.roads.map(([, size, p]) => bounds(p, size)),
+      roads: dA.roads.map(([name, size, p]) => {
+        const line = new Path2D();
+        for (const [x, z] of p) line.lineTo(x, z);
+        return { ...bounds(p, size), line, paved: !!name && size >= 4 };
+      }),
       homes: [...dA.outlines, ...dA.build.map((b) => b[1])].map((p) => bounds(p)),
       piers: [...dA.jetties, dA.quay].map((p) => bounds(p)),
     };
@@ -187,15 +223,21 @@ function drawCanvasGame(c, w, h) {
   c.save();
   c.lineCap = c.lineJoin = "round";
   const grass = c.createLinearGradient(0, 0, w, h);
-  grass.addColorStop(0, "#a6ce57");
-  grass.addColorStop(0.53, "#96c44e");
-  grass.addColorStop(1, "#80b854");
+  grass.addColorStop(0, "#acbd72");
+  grass.addColorStop(0.53, "#95af61");
+  grass.addColorStop(1, "#7ea05d");
   c.fillStyle = grass;
   c.fillRect(0, 0, w, h);
   c.translate(cx, cy);
   c.scale(zoom, zoom);
   c.rotate(yaw);
   c.translate(-ze, -Ve);
+  if (So.complete && So.naturalWidth) {
+    c.save();
+    c.globalAlpha = 0.36;
+    c.drawImage(So, -3000, -2000, So.naturalWidth * 10, So.naturalHeight * 10);
+    c.restore();
+  }
   const coast = Dt(ze),
     coastal = Ve - coast < radius * 2 + 55;
   if (coastal) {
@@ -212,13 +254,13 @@ function drawCanvasGame(c, w, h) {
       );
     };
     sea(28, "#e9c37d");
-    sea(25, "#f7da94");
+    sea(25, "#e5ca9b");
     sea(3, "#edbc75");
     sea(0.75 + Math.sin(time) * 0.38, "#fffada");
-    sea(0.28 + Math.sin(time) * 0.38, "#73d7ca");
-    sea(-2, "#45bdc9");
-    sea(-6, "#2da3bd");
-    sea(-14, "#2084aa");
+    sea(0.28 + Math.sin(time) * 0.38, "#83c4bb");
+    sea(-2, "#529ca1");
+    sea(-6, "#277789");
+    sea(-14, "#195672");
     for (let i = 1; i <= 6; i++) {
       const wave = edge.map(([u, v]) => [
         u,
@@ -244,7 +286,7 @@ function drawCanvasGame(c, w, h) {
         oval(u, v, 0.15, 0.08, "#c6904b83");
         continue;
       }
-      oval(u, v, 0.18 + 0.6 * t, 0.23, t > 0.4 ? "#83b64e" : "#abd55c");
+      oval(u, v, 0.18 + 0.6 * t, 0.23, t > 0.4 ? "#5d843b40" : "#d9da814d");
       if (t > 0.68) {
         path(
           [
@@ -261,11 +303,30 @@ function drawCanvasGame(c, w, h) {
     }
   }
   const roads = canvasGeography.roads.filter(visible);
-  for (const road of roads) path(road.p, "#cbb279", road.width + 0.6);
-  for (const road of roads) path(road.p, road.width >= 6 ? "#868781" : "#c6b490", road.width);
+  function roadLayer(road, color, margin) {
+    c.strokeStyle = color;
+    c.lineWidth = road.width + margin;
+    c.stroke(road.line);
+  }
+  // Draw kerbs before the carriageways so intersections remain clear.
+  for (const road of roads) {
+    roadLayer(road, "#60584982", road.paved ? 2.1 : 0.58);
+    if (road.paved) roadLayer(road, "#c7bdae", 1.85);
+  }
+  if (zoom > 14) {
+    c.save();
+    c.lineCap = "butt";
+    c.setLineDash([0.042, 0.85]);
+    for (const road of roads) if (road.paved) roadLayer(road, "#706d6773", 1.82);
+    c.restore();
+  }
+  for (const road of roads) if (road.paved) roadLayer(road, "#e3dbca", 0.35);
+  for (const road of roads) roadLayer(road, road.paved ? "#686966" : "#c0ae8d", 0);
+  for (const road of roads) if (road.paved) roadLayer(road, road.width >= 6 ? "#767977" : "#8a8980", -0.44);
   c.setLineDash([2.3, 3.1]);
   for (const road of roads) if (road.width >= 6) path(road.p, "#fff3c5", 0.14);
   c.setLineDash([]);
+  paintBeachDetail({ near, at, box, oval, path, shadow, label, time });
   for (const pier of canvasGeography.piers)
     if (visible(pier)) {
       path(pier.p, "#aea994");
@@ -290,36 +351,69 @@ function drawCanvasGame(c, w, h) {
       label(p.x, p.z, "Topla", blue);
     });
   }
-  for (const b of canvasGeography.homes)
-    if (visible(b)) {
-      const tint = ["#bf5841", "#cb7449", "#bf6847", "#b54c39"][Math.abs(Math.floor(b.left)) % 4];
-      c.save();
-      c.translate(1.52 * (1 - day * 2), 1.36);
-      path(b.p, "#4b413c67");
-      c.restore();
-      path(b.p, tint);
-      path(b.p, "#7c4832", 0.19);
-      c.save();
-      c.beginPath();
-      for (const [u, v] of b.p) c.lineTo(u, v);
-      c.clip();
-      box(
-        (b.left + b.right) / 2,
-        (b.top + 3 * b.bottom) / 4,
-        b.right - b.left,
-        (b.bottom - b.top) / 2,
-        "#6833345b",
-      );
-      for (let v = b.top; v < b.bottom; v += 0.68)
-        box((b.left + b.right) / 2, v, b.right - b.left, 0.041, "#6b342d66");
-      for (let i = b.left; i < b.right; i += 0.52)
-        box(i, (b.top + b.bottom) / 2, 0.079, b.bottom - b.top, "#ffd19766");
-      box((b.left + b.right) / 2, (b.top + b.bottom) / 2, b.right - b.left, 0.41, "#f3a066");
-      box((b.left + b.right) / 2 + 1, (b.top + b.bottom) / 2 + 0.83, 0.95, 0.95, "#91432c");
-      box((b.left + b.right) / 2 + 1, (b.top + b.bottom) / 2 + 0.64, 0.81, 0.64, paper);
-      box((b.left + b.right) / 2 + 1, (b.top + b.bottom) / 2 + 0.64, 0.53, 0.39, ink);
-      c.restore();
+  const houses = canvasGeography.homes.filter(visible);
+  // Cast all shadows on the ground first, keeping neighbouring roofs clean.
+  c.save();
+  c.translate(2.6 * (1 - day * 2), 1.36);
+  for (const house of houses) path(house.p, "#3029235e");
+  c.restore();
+  for (const house of houses) {
+    const { x: u, z: v, angle, a, b } = (house.roof ??= roofFrame(house.p));
+    const variant = Math.abs(Math.floor(u * 17 + v * 23));
+    const tint = ["#bd6043", "#ae5034", "#bc6c4d", "#a35340", "#c6754b", "#a84c37", "#a56147", "#946152"][
+      variant % 8
+    ];
+    path(house.p, "#493b32", 0.34);
+    path(house.p, "#c3b09a", 0.16);
+    path(house.p, tint);
+    c.save();
+    c.clip();
+    c.translate(u, v);
+    c.rotate(angle);
+    const ridge = Math.max(0, a - b * 0.81);
+    const light = Math.cos(angle) + Math.sin(angle) * (2 * day - 1);
+    // Half-pitched hips, shaded in world coordinates as the sun moves.
+    box(0, light > 0 ? b / 2 : -b / 2, 2 * a, b, "#47202350");
+    box(0, light > 0 ? -b / 2 : b / 2, 2 * a, b, "#ffbd7c1f");
+    if (zoom > 12) {
+      for (let j = -b; j < b; j += 0.42) box(0, j, 2 * a, 0.043, "#39190949");
+      for (let i = -a; i < a; i += 0.28) {
+        box(i, 0, 0.046, 2 * b, "#ffcb8e4d");
+        box(i + 0.056, 0, 0.038, 2 * b, "#50231533");
+      }
     }
+    for (const side of [-1, 1]) {
+      const hip = [
+        [side * a, -b],
+        [side * ridge, 0],
+        [side * a, b],
+      ];
+      path(hip, side * (Math.sin(angle) + Math.cos(angle) * (1 - 2 * day)) > 0 ? "#391b1a52" : "#ffb15627");
+      path(hip, "#643524", 0.19);
+      path(hip, "#e89a6a", 0.105);
+    }
+    box(0, 0, ridge * 2, 0.23, "#743820");
+    box(0, -0.04, ridge * 2, 0.13, "#efa875");
+    if (zoom > 11 && a > 2 && b > 1.6) {
+      const i = a * 0.38,
+        j = -0.43 * b;
+      box(i + 0.13, j + 0.32, 1.04, 1.17, "#35190c75");
+      box(i, j, 0.82, 0.73, "#ebd3b9");
+      box(i, j, 0.56, 0.47, "#6d5645");
+      box(i, j, 0.42, 0.36, "#312e2b");
+      if (variant % 3 === 0 && a > 3.6 && b > 2.3) {
+        const k = -a * 0.35;
+        box(k, 1.22, 1.88, 1.48, "#2f272382");
+        box(k, 1.05, 1.83, 1.38, "#e0d8ca");
+        for (const offset of [-0.424, 0.424]) {
+          box(k + offset, 1.05, 0.79, 1.25, "#375768");
+          box(k + offset, 1.05, 0.055, 1.25, "#a9cad0");
+          for (let row = 0; row < 5; row++) box(k + offset, 0.59 + row * 0.23, 0.79, 0.025, "#97b2b9");
+        }
+      }
+    }
+    c.restore();
+  }
   if (near(-138, 672.4, 7)) {
     at(-138, 672.4, 0.45, () => {
       box(0, 0, 10, 10.84, "#e1d8bd");

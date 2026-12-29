@@ -4413,7 +4413,8 @@ function refine(axis, from, to, step) {
   for (let value = from; value <= to; value += step) inside.push(value);
   return inside.sort((a, b) => a - b);
 }
-A = refine(A, -325, -100, 5);
+A = refine(A, -520, 180, 5);
+r = refine(r, -380, 80, 5);
 r = refine(r, 525, 825, 5);
 for (let P of r)
   for (let l of A) {
@@ -4421,13 +4422,13 @@ for (let P of r)
       u = It(l, P),
       h = i.length / 3;
     i.push(l, u, P);
-    let g = new x0(c < 30 ? "#ffe1a0" : P > 2750 ? "#97b962" : "#9bcf45");
+    let g = new x0(c < 30 ? "#e5c992" : P > 2750 ? "#97b962" : "#9dba72");
     if (
       (c > 0 && c < 6 && g.set("#f5c47f"),
       c >= 30 &&
         P < 2750 &&
         g.lerp(
-          new x0("#5aaa45"),
+          new x0("#739142"),
           wt(0.28 + 0.16 * me(l * 0.025) + 0.13 * nt(P * 0.064) + 0.08 * me(l * 0.4 + P)),
         ),
       g.multiplyScalar(0.94 + ke() * 0.1),
@@ -4438,6 +4439,34 @@ for (let P of r)
       t.push(p - 1, h - 1, h, p - 1, h, p);
     }
   }
+// Fit the rendered verges to the centre-line grades of the original road mesh.
+// The height sampler and saved world coordinates remain unchanged.
+for (const [, width, points] of dA.roads) {
+  if (width < 4) continue;
+  for (let k = 1; k < points.length; k++) {
+    const [x, z] = points[k - 1],
+      [u, v] = points[k],
+      dx = u - x,
+      dz = v - z,
+      length = Math.hypot(dx, dz);
+    if (!length || x < -650 || x > 550 || z < -580 || z > 1090) continue;
+    const margin = width / 2 + 5;
+    for (let row = 0; row < r.length; row++) {
+      const p = r[row];
+      if (p < Math.min(z, v) - margin || p > Math.max(z, v) + margin) continue;
+      for (let col = 0; col < A.length; col++) {
+        const q = A[col];
+        if (q < Math.min(x, u) - margin || q > Math.max(x, u) + margin) continue;
+        const t = wt(((q - x) * dx + (p - z) * dz) / (length * length));
+        const dist = Math.hypot(q - x - t * dx, p - z - t * dz);
+        if (dist >= margin) continue;
+        const index = (row * A.length + col) * 3 + 1;
+        const grade = It(x + t * dx, z + t * dz);
+        i[index] = Math.min(i[index], LA(i[index], grade - 0.08, wt((margin - dist) / 3)));
+      }
+    }
+  }
+}
 d5 = seedBeforeGround;
 for (let k = 0; k < originalSize; k++) ke();
 /* terrain:end */
@@ -4912,6 +4941,38 @@ var ze = 0,
 // src/canvas.js
 // World units are metres. Rotate the map around the player, keeping text upright.
 let canvasGeography;
+// Keep the roof aligned with the longest mapped wall. Projecting all corners
+// into the wall's frame also works for the irregular annexes in the village.
+function roofFrame(points) {
+  let angle = 0,
+    longest = 0;
+  for (let i = 1; i < points.length; i++) {
+    const dx = points[i][0] - points[i - 1][0],
+      dz = points[i][1] - points[i - 1][1];
+    const length = dx * dx + dz * dz;
+    if (length > longest) {
+      longest = length;
+      angle = Math.atan2(dz, dx);
+    }
+  }
+  const cos = Math.cos(angle),
+    sin = Math.sin(angle);
+  const us = points.map(([x, z]) => x * cos + z * sin),
+    vs = points.map(([x, z]) => z * cos - x * sin);
+  const lo = Math.min(...us),
+    hi = Math.max(...us),
+    top = Math.min(...vs),
+    bottom = Math.max(...vs);
+  const u = (lo + hi) / 2,
+    v = (top + bottom) / 2;
+  let a = (hi - lo) / 2,
+    b = (bottom - top) / 2;
+  if (a < b) {
+    [a, b] = [b, a];
+    angle += Math.PI / 2;
+  }
+  return { x: u * cos - v * sin, z: u * sin + v * cos, angle, a, b };
+}
 function drawCanvasGame(c, w, h) {
   const cx = w / 2,
     cy = h * (XA ? 0.5 : 0.55),
@@ -5083,7 +5144,11 @@ function drawCanvasGame(c, w, h) {
       bottom: Math.max(...p.map((q) => q[1])),
     });
     canvasGeography = {
-      roads: dA.roads.map(([, size, p]) => bounds(p, size)),
+      roads: dA.roads.map(([name, size, p]) => {
+        const line = new Path2D();
+        for (const [x, z] of p) line.lineTo(x, z);
+        return { ...bounds(p, size), line, paved: !!name && size >= 4 };
+      }),
       homes: [...dA.outlines, ...dA.build.map((b) => b[1])].map((p) => bounds(p)),
       piers: [...dA.jetties, dA.quay].map((p) => bounds(p)),
     };
@@ -5099,15 +5164,21 @@ function drawCanvasGame(c, w, h) {
   c.save();
   c.lineCap = c.lineJoin = "round";
   const grass = c.createLinearGradient(0, 0, w, h);
-  grass.addColorStop(0, "#a6ce57");
-  grass.addColorStop(0.53, "#96c44e");
-  grass.addColorStop(1, "#80b854");
+  grass.addColorStop(0, "#acbd72");
+  grass.addColorStop(0.53, "#95af61");
+  grass.addColorStop(1, "#7ea05d");
   c.fillStyle = grass;
   c.fillRect(0, 0, w, h);
   c.translate(cx, cy);
   c.scale(zoom, zoom);
   c.rotate(yaw);
   c.translate(-ze, -Ve);
+  if (So.complete && So.naturalWidth) {
+    c.save();
+    c.globalAlpha = 0.36;
+    c.drawImage(So, -3000, -2000, So.naturalWidth * 10, So.naturalHeight * 10);
+    c.restore();
+  }
   const coast = Dt(ze),
     coastal = Ve - coast < radius * 2 + 55;
   if (coastal) {
@@ -5124,13 +5195,13 @@ function drawCanvasGame(c, w, h) {
       );
     };
     sea(28, "#e9c37d");
-    sea(25, "#f7da94");
+    sea(25, "#e5ca9b");
     sea(3, "#edbc75");
     sea(0.75 + Math.sin(time) * 0.38, "#fffada");
-    sea(0.28 + Math.sin(time) * 0.38, "#73d7ca");
-    sea(-2, "#45bdc9");
-    sea(-6, "#2da3bd");
-    sea(-14, "#2084aa");
+    sea(0.28 + Math.sin(time) * 0.38, "#83c4bb");
+    sea(-2, "#529ca1");
+    sea(-6, "#277789");
+    sea(-14, "#195672");
     for (let i = 1; i <= 6; i++) {
       const wave = edge.map(([u, v]) => [
         u,
@@ -5156,7 +5227,7 @@ function drawCanvasGame(c, w, h) {
         oval(u, v, 0.15, 0.08, "#c6904b83");
         continue;
       }
-      oval(u, v, 0.18 + 0.6 * t, 0.23, t > 0.4 ? "#83b64e" : "#abd55c");
+      oval(u, v, 0.18 + 0.6 * t, 0.23, t > 0.4 ? "#5d843b40" : "#d9da814d");
       if (t > 0.68) {
         path(
           [
@@ -5173,11 +5244,30 @@ function drawCanvasGame(c, w, h) {
     }
   }
   const roads = canvasGeography.roads.filter(visible);
-  for (const road of roads) path(road.p, "#cbb279", road.width + 0.6);
-  for (const road of roads) path(road.p, road.width >= 6 ? "#868781" : "#c6b490", road.width);
+  function roadLayer(road, color, margin) {
+    c.strokeStyle = color;
+    c.lineWidth = road.width + margin;
+    c.stroke(road.line);
+  }
+  // Draw kerbs before the carriageways so intersections remain clear.
+  for (const road of roads) {
+    roadLayer(road, "#60584982", road.paved ? 2.1 : 0.58);
+    if (road.paved) roadLayer(road, "#c7bdae", 1.85);
+  }
+  if (zoom > 14) {
+    c.save();
+    c.lineCap = "butt";
+    c.setLineDash([0.042, 0.85]);
+    for (const road of roads) if (road.paved) roadLayer(road, "#706d6773", 1.82);
+    c.restore();
+  }
+  for (const road of roads) if (road.paved) roadLayer(road, "#e3dbca", 0.35);
+  for (const road of roads) roadLayer(road, road.paved ? "#686966" : "#c0ae8d", 0);
+  for (const road of roads) if (road.paved) roadLayer(road, road.width >= 6 ? "#767977" : "#8a8980", -0.44);
   c.setLineDash([2.3, 3.1]);
   for (const road of roads) if (road.width >= 6) path(road.p, "#fff3c5", 0.14);
   c.setLineDash([]);
+  paintBeachDetail({ near, at, box, oval, path, shadow, label, time });
   for (const pier of canvasGeography.piers)
     if (visible(pier)) {
       path(pier.p, "#aea994");
@@ -5202,36 +5292,69 @@ function drawCanvasGame(c, w, h) {
       label(p.x, p.z, "Topla", blue);
     });
   }
-  for (const b of canvasGeography.homes)
-    if (visible(b)) {
-      const tint = ["#bf5841", "#cb7449", "#bf6847", "#b54c39"][Math.abs(Math.floor(b.left)) % 4];
-      c.save();
-      c.translate(1.52 * (1 - day * 2), 1.36);
-      path(b.p, "#4b413c67");
-      c.restore();
-      path(b.p, tint);
-      path(b.p, "#7c4832", 0.19);
-      c.save();
-      c.beginPath();
-      for (const [u, v] of b.p) c.lineTo(u, v);
-      c.clip();
-      box(
-        (b.left + b.right) / 2,
-        (b.top + 3 * b.bottom) / 4,
-        b.right - b.left,
-        (b.bottom - b.top) / 2,
-        "#6833345b",
-      );
-      for (let v = b.top; v < b.bottom; v += 0.68)
-        box((b.left + b.right) / 2, v, b.right - b.left, 0.041, "#6b342d66");
-      for (let i = b.left; i < b.right; i += 0.52)
-        box(i, (b.top + b.bottom) / 2, 0.079, b.bottom - b.top, "#ffd19766");
-      box((b.left + b.right) / 2, (b.top + b.bottom) / 2, b.right - b.left, 0.41, "#f3a066");
-      box((b.left + b.right) / 2 + 1, (b.top + b.bottom) / 2 + 0.83, 0.95, 0.95, "#91432c");
-      box((b.left + b.right) / 2 + 1, (b.top + b.bottom) / 2 + 0.64, 0.81, 0.64, paper);
-      box((b.left + b.right) / 2 + 1, (b.top + b.bottom) / 2 + 0.64, 0.53, 0.39, ink);
-      c.restore();
+  const houses = canvasGeography.homes.filter(visible);
+  // Cast all shadows on the ground first, keeping neighbouring roofs clean.
+  c.save();
+  c.translate(2.6 * (1 - day * 2), 1.36);
+  for (const house of houses) path(house.p, "#3029235e");
+  c.restore();
+  for (const house of houses) {
+    const { x: u, z: v, angle, a, b } = (house.roof ??= roofFrame(house.p));
+    const variant = Math.abs(Math.floor(u * 17 + v * 23));
+    const tint = ["#bd6043", "#ae5034", "#bc6c4d", "#a35340", "#c6754b", "#a84c37", "#a56147", "#946152"][
+      variant % 8
+    ];
+    path(house.p, "#493b32", 0.34);
+    path(house.p, "#c3b09a", 0.16);
+    path(house.p, tint);
+    c.save();
+    c.clip();
+    c.translate(u, v);
+    c.rotate(angle);
+    const ridge = Math.max(0, a - b * 0.81);
+    const light = Math.cos(angle) + Math.sin(angle) * (2 * day - 1);
+    // Half-pitched hips, shaded in world coordinates as the sun moves.
+    box(0, light > 0 ? b / 2 : -b / 2, 2 * a, b, "#47202350");
+    box(0, light > 0 ? -b / 2 : b / 2, 2 * a, b, "#ffbd7c1f");
+    if (zoom > 12) {
+      for (let j = -b; j < b; j += 0.42) box(0, j, 2 * a, 0.043, "#39190949");
+      for (let i = -a; i < a; i += 0.28) {
+        box(i, 0, 0.046, 2 * b, "#ffcb8e4d");
+        box(i + 0.056, 0, 0.038, 2 * b, "#50231533");
+      }
     }
+    for (const side of [-1, 1]) {
+      const hip = [
+        [side * a, -b],
+        [side * ridge, 0],
+        [side * a, b],
+      ];
+      path(hip, side * (Math.sin(angle) + Math.cos(angle) * (1 - 2 * day)) > 0 ? "#391b1a52" : "#ffb15627");
+      path(hip, "#643524", 0.19);
+      path(hip, "#e89a6a", 0.105);
+    }
+    box(0, 0, ridge * 2, 0.23, "#743820");
+    box(0, -0.04, ridge * 2, 0.13, "#efa875");
+    if (zoom > 11 && a > 2 && b > 1.6) {
+      const i = a * 0.38,
+        j = -0.43 * b;
+      box(i + 0.13, j + 0.32, 1.04, 1.17, "#35190c75");
+      box(i, j, 0.82, 0.73, "#ebd3b9");
+      box(i, j, 0.56, 0.47, "#6d5645");
+      box(i, j, 0.42, 0.36, "#312e2b");
+      if (variant % 3 === 0 && a > 3.6 && b > 2.3) {
+        const k = -a * 0.35;
+        box(k, 1.22, 1.88, 1.48, "#2f272382");
+        box(k, 1.05, 1.83, 1.38, "#e0d8ca");
+        for (const offset of [-0.424, 0.424]) {
+          box(k + offset, 1.05, 0.79, 1.25, "#375768");
+          box(k + offset, 1.05, 0.055, 1.25, "#a9cad0");
+          for (let row = 0; row < 5; row++) box(k + offset, 0.59 + row * 0.23, 0.79, 0.025, "#97b2b9");
+        }
+      }
+    }
+    c.restore();
+  }
   if (near(-138, 672.4, 7)) {
     at(-138, 672.4, 0.45, () => {
       box(0, 0, 10, 10.84, "#e1d8bd");
@@ -5693,6 +5816,10 @@ function Vv() {
   }
   showBusStops();
   busView();
+  daylight();
+  streetFurniture();
+  drawHouseDetail();
+  drawBeachDetail();
   drawVillage(rA, ze, Ve, villagePlaces, villageState());
   (E9(ze, Ve, rA), V6(ze, Ve, rA, aA), ko.render(Me, Kt));
 }
@@ -7678,6 +7805,463 @@ function createVillageScene({ id, name, x, z, yaw = 0, index }) {
   if (id === "coffee" || id === "square") courtyard();
   At(props);
   return { root, motion };
+}
+
+// src/houses.js
+// Additional facade geometry follows the same footprint winding, entrance,
+// bay spacing and storey heights as bv(). Keep only nearby batches on the GPU.
+const houseBatches = new Map();
+let houseQueue = [],
+  houseOriginX = Infinity,
+  houseOriginZ = Infinity;
+
+function drawHouseDetail() {
+  const x = Kt.position.x,
+    z = Kt.position.z;
+  if (Math.hypot(x - houseOriginX, z - houseOriginZ) > 10) {
+    houseOriginX = x;
+    houseOriginZ = z;
+    for (const [key, root] of houseBatches) {
+      const distance = Math.hypot(root.position.x - x, root.position.z - z);
+      root.visible = distance < 100;
+      if (distance > 139) {
+        Me.remove(root);
+        for (const mesh of root.children) mesh.geometry.dispose();
+        houseBatches.delete(key);
+      }
+    }
+    houseQueue = [];
+    for (const [key, [kind, ring]] of xv.entries()) {
+      if (kind === "mosque" || kind === "service" || ring.length < 4 || houseBatches.has(key)) continue;
+      if (Math.abs(ring[0][0] - x) > 138 || Math.abs(ring[0][1] - z) > 138) continue;
+      const points = ring.slice(0, -1),
+        n = points.length;
+      const u = points.reduce((sum, p) => sum + p[0], 0) / n,
+        v = points.reduce((sum, p) => sum + p[1], 0) / n;
+      const distance = Math.hypot(x - u, z - v);
+      if (distance < 92) houseQueue.push({ key, points, u, v, distance });
+    }
+    houseQueue.sort((a, b) => b.distance - a.distance);
+  }
+  // Bound the effect of a fast travel jump on frame time.
+  for (let i = 0; i < 2 && houseQueue.length; i++) {
+    const house = houseQueue.pop();
+    const root = decorateHouse(house);
+    if (root) houseBatches.set(house.key, root);
+  }
+}
+
+function decorateHouse({ key, points, u, v }) {
+  const n = points.length;
+  const area =
+    points.reduce((a, [x, z], i) => {
+      const [bx, bz] = points[(i + 1) % n];
+      return a + x * bz - z * bx;
+    }, 0) / 2;
+  if (Math.abs(area) < 29) return;
+  if (area < 0) points.reverse();
+  const lengths = points.map(([x, z], i) => {
+    const [bx, bz] = points[(i + 1) % n];
+    return Math.hypot(bx - x, bz - z);
+  });
+  const front = lengths.indexOf(Math.max(...lengths));
+  const levels = Math.abs(area) < 47 ? 1 : Math.abs(area) > 400 ? 2 : [2, 1, 2, 3, 2, 1, 2][key % 7];
+  const height = levels * 3.12;
+  const root = ce(Me, u, It(u, v), v);
+  const metal = [0x4e5b5d, 0x68564a, 0x47605d, 0x444955][key % 4],
+    ivory = 0xe2dac8;
+  const trim = [0x9b4934, 0x2b635c, 0x536a79, 0x86583e, 0x8a4344][key % 5];
+
+  if (n === 4 && key % 4 !== 1 && lengths[front] < 28) {
+    const ridge = height + Math.min(2.4, Math.min(...lengths) * 0.21 + 0.14);
+    S(root, 0xac7960, 0, ridge - 0.31, 0, 0.52, 2.22, 0.52);
+    S(root, 0x594e47, 0, ridge + 0.8, 0, 0.66, 0.105, 0.66);
+    for (const d of [-1, 1]) S(root, 0x7d6152, d * 0.21, ridge + 0.95, 0, 0.086, 0.26, 0.36);
+    S(root, 0x773f34, 0, ridge + 1.11, 0, 0.73, 0.085, 0.74);
+  }
+  for (let i = 0; i < n; i++) {
+    const length = lengths[i];
+    if (length < 3.5) continue;
+    const [a, b] = points[i],
+      [c, d] = points[(i + 1) % n];
+    const wall = ce(root, (a + c) / 2 - u, 0, (b + d) / 2 - v, Math.atan2(d - b, a - c));
+    const bays = Math.max(1, Math.round(length / 3.32)),
+      width = length / bays;
+    const door = (bays / 2 - Math.floor(bays / 2) - 0.5) * width;
+    // Horizon lines, sill courses and downspouts break up flat textured walls.
+    S(wall, 0x776d60, 0, 0.06, 0.035, length, 0.18, 0.09);
+    S(wall, 0x63594e, 0, height - 0.17, 0.09, length, 0.08, 0.19);
+    H(wall, 0xb5ad9f, length / 2 - 0.18, height / 2 - 0.28, 0.084, 0.048, height + 0.25, 0.048, 7);
+    for (let j = 1; j < levels; j++) S(wall, ivory, 0, j * 3.12, 0.05, length, 0.106, 0.11);
+    if (i === front && length < 30) {
+      const canopy = ce(wall, door, 2.69, 0);
+      S(canopy, trim, 0, 0, 0.51, 2.14, 0.09, 1.08, 0.13);
+      S(canopy, metal, 0, -0.098, 1.045, 2.15, 0.106, 0.061);
+      for (const sign of [-1, 1])
+        st(canopy, metal, [sign * 0.87, -0.52, 0], [sign * 0.87, -0.08, 0.83], 0.024);
+    }
+    if (length > 29) continue;
+    for (let j = 0; j < levels; j++) {
+      const base = j * 3.12;
+      if (j > 0 && (i === front || (key + i) % 4 === 0) && length > 6) {
+        const balcony = ce(wall, door, base);
+        S(balcony, ivory, 0, 0, 0.563, 3.04, 0.17, 1.19);
+        S(balcony, trim, 0, -0.04, 1.16, 3.05, 0.069, 0.039);
+        for (const y of [0.2, 1.03]) {
+          S(balcony, metal, 0, y, 1.1, 2.96, 0.053, 0.05);
+          for (const sign of [-1, 1]) S(balcony, metal, sign * 1.45, y, 0.55, 0.051, 0.053, 1.1);
+        }
+        for (let k = -7; k <= 7; k++) S(balcony, metal, k * 0.207, 0.55, 1.1, 0.031, 0.96, 0.031);
+        for (const sign of [-1, 1])
+          for (const z of [0.27, 0.55, 0.82]) S(balcony, metal, sign * 1.45, 0.55, z, 0.031, 0.96, 0.031);
+        if ((key + j) % 3 === 0) {
+          S(balcony, 0xa45639, 0.71, 0.92, 1.22, 0.83, 0.19, 0.23);
+          for (let k = 0; k < 6; k++) {
+            const x = 0.39 + k * 0.123;
+            C5(balcony, hv, 0x39643a, x, 1.06, 1.22, 0.113, 0.115, 0.125);
+            C5(
+              balcony,
+              hv,
+              k % 2 ? 0xba293a : 0xf19084,
+              x,
+              1.17 + (k % 3) * 0.028,
+              1.25,
+              0.059,
+              0.052,
+              0.066,
+            );
+          }
+        }
+      }
+      if ((key + 3 * i + 5 * j) % 6 === 1 && bays > 1) {
+        const ac = ce(wall, length / 2 - width, base + 2.26, 0.21);
+        S(ac, 0xddd8c9, 0, 0, 0, 0.83, 0.55, 0.35);
+        H(ac, 0x505657, -0.097, 0, 0.178, 0.21, 0.033, 0.21, 14, Math.PI / 2);
+        H(ac, 0xadb5ac, -0.097, 0, 0.201, 0.062, 0.028, 0.062, 10, Math.PI / 2);
+        for (let k = -2; k <= 2; k++) S(ac, ivory, -0.097, k * 0.067, 0.205, 0.39, 0.016, 0.014);
+      }
+    }
+  }
+  return At(root, false);
+}
+
+// src/beach-detail.js
+// Offsets and colours sampled from the original seeded 3D parasols. Canvas
+// must not generate the farm's random sequence just to display these.
+const beachParasols = [
+  [14.179, "15bab7"],
+  [13.83, "15bab7"],
+  [11.43, "15bab7"],
+  [13.234, "f9ab09"],
+  [11.368, "15bab7"],
+  [13.178, "1376b6"],
+  [13.043, "1376b6"],
+  [15.208, "f9ab09"],
+  [12.117, "ff5141"],
+  [12.867, "15bab7"],
+  [16.434, "f9ab09"],
+  [16.298, "1376b6"],
+  [16.958, "15bab7"],
+  [15.876, "1376b6"],
+  [15.264, "f9ab09"],
+  [13.888, "1376b6"],
+  [13.077, "15bab7"],
+  [16.771, "1376b6"],
+  [15.322, "f9ab09"],
+  [12.259, "1376b6"],
+  [12.299, "f9ab09"],
+  [13.188, "1376b6"],
+  [13.793, "ff5141"],
+  [11.257, "f9ab09"],
+  [16.228, "15bab7"],
+  [12.212, "1376b6"],
+].map(([offset, hex], i) => {
+  const u = (i < 13 ? i - 14 : i - 11) * 5.7;
+  return [u, Dt(u) + offset, "#" + hex];
+});
+const beachTiles = new Map();
+function beachTile(k) {
+  if (beachTiles.has(k)) return beachTiles.get(k);
+  const grass = [],
+    pebbles = [];
+  let seed = k + 89765;
+  const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let j = 0; j < 8; j++) {
+    const u = k * 36 + rand() * 36,
+      v = Dt(u) + 24 + rand() * 4.5;
+    if (Math.abs(u) < 3 || NP(u, v, 1)) continue;
+    for (let l = 0; l < 3; l++) grass.push([u + rand() * 1.3, v + rand() * 0.95, 0.28 + rand() * 0.48]);
+  }
+  for (let j = 0; j < 35; j++) {
+    const u = k * 36 + rand() * 36;
+    pebbles.push([u, Dt(u) + 2.3 + 0.58 * Math.sin(u * 0.82) + rand() * 0.8, 0.037 + rand() * 0.097]);
+  }
+  const tile = { grass, pebbles };
+  beachTiles.set(k, tile);
+  return tile;
+}
+function buildBeachTile(k, tile) {
+  const group = ce(Me);
+  for (const [u, v, h] of tile.grass) {
+    const y = It(u, v) - 0.09;
+    for (let j = -3; j <= 3; j++) {
+      const a = j * 0.135;
+      const color = [0x878740, 0x9e9b50, 0xbfb363, 0x767d3a][(j + 3) & 3];
+      st(
+        group,
+        color,
+        [u + a * 0.33, y, v],
+        [u + a * h * 1.4, y + h * (1 - Math.abs(a)), v + Math.cos(j * 2) * h * 0.33],
+        0.016,
+        3,
+      );
+    }
+    st(group, 0xd0b26a, [u, y, v], [u + 0.12, y + h * 1.3, v + 0.15], 0.012, 4);
+  }
+  for (const [u, v, r] of tile.pebbles)
+    H(group, r > 0.09 ? 0xa68d75 : 0xdcc39b, u, It(u, v) - 0.018, v, r, 0.08, r * 0.6, 6);
+  if (k === -1) {
+    const tower = ce(group, -6, It(-6, RA + 7), RA + 7, Math.PI);
+    const ivory = 0xfff8de,
+      red = 0xe54b2f;
+    for (const d of [-1, 1]) {
+      for (const h of [2.9, 3.35]) S(tower, ivory, d * 1.42, h, 0, 0.06, 0.075, 2.55);
+      S(tower, ivory, d * 0.55, 1.6, 1.32, 0.073, 3.25, 0.073);
+      S(tower, ivory, d * 0.55, 0.64, 1.78, 0.073, 1.37, 0.073);
+      st(tower, ivory, [d * 0.55, 1.32, 1.78], [d * 0.55, 3.22, 1.32], 0.04);
+      st(tower, ivory, [d * 1.42, 0.2, 1.24], [d * 1.42, 2.39, -1.24], 0.055);
+      st(tower, ivory, [d * 1.42, 0.2, -1.24], [d * 1.42, 2.39, 1.24], 0.055);
+      const ring = (t) => [d * 1.52, 1.81 + 0.42 * Math.cos(t), -0.7 + 0.42 * Math.sin(t)];
+      for (let i = 0; i < 24; i++)
+        st(
+          tower,
+          i % 6 < 2 ? ivory : red,
+          ring((i * Math.PI) / 12),
+          ring(((i + 1) * Math.PI) / 12),
+          0.092,
+          7,
+        );
+    }
+  }
+  tile.group = At(group, false);
+}
+function drawBeachDetail() {
+  for (const [k, t] of beachTiles)
+    if (t.group) t.group.visible = Math.abs(k * 36 + 18 - ze) < 85 && Math.abs(Dt(k * 36 + 18) - Ve) < 105;
+  if (ze < -690 || ze > 410 || Math.abs(Ve - Dt(ze)) > 115) return;
+  for (
+    let k = Math.max(-17, Math.floor((ze - 67) / 36));
+    k <= Math.min(9, Math.floor((ze + 67) / 36));
+    k++
+  ) {
+    const tile = beachTile(k);
+    if (!tile.group) buildBeachTile(k, tile);
+  }
+}
+function paintBeachDetail({ near, at, box, oval, path, shadow, label, time }) {
+  if (ze < -800 || ze > 550 || Math.abs(Ve - Dt(ze)) > 260) return;
+  for (let k = -17; k <= 9; k++) {
+    if (!near(k * 36 + 18, Dt(k * 36 + 18), 45)) continue;
+    const { grass, pebbles } = beachTile(k);
+    for (const [u, v, r] of pebbles)
+      if (near(u, v)) oval(u, v, r, r * 0.61, r > 0.09 ? "#a68d75" : "#d2b38b", u);
+    for (const [u, v, h] of grass)
+      if (near(u, v)) {
+        shadow(u, v, h * 0.58, h * 0.26);
+        for (let j = -2; j <= 2; j++)
+          path(
+            [
+              [u, v],
+              [u + 0.21 * j * h + 0.09 * Math.sin(time * 1.6 + v), v - h * (1 - 0.24 * Math.abs(j))],
+            ],
+            j % 2 ? "#81803c" : "#b5a351",
+            0.061,
+          );
+      }
+  }
+  const white = "#fff9eb",
+    red = "#c8442d";
+  for (let j = -21; j <= 21; j++) {
+    const u = j * 6,
+      v = Dt(u) - 14;
+    if (near(u, v)) {
+      oval(u, v, 0.22, 0.22, "#e86324");
+      oval(u - 0.05, v - 0.08, 0.08, 0.054, white);
+    }
+  }
+  for (let j = -7; j <= 7; j++) {
+    const u = j * 14,
+      v = Dt(u) + 24;
+    if (near(u, v, 2)) {
+      shadow(u, v, 1.27, 0.48);
+      box(u, v, 2.44, 0.63, "#bf905d");
+      box(u, v + 0.28, 2.46, 0.14, "#6d4d34");
+    }
+  }
+  for (const [u, v, color] of beachParasols)
+    if (near(u, v, 2)) {
+      for (const d of [-1, 1]) {
+        box(u + d * 0.78, v, 0.72, 2.15, white);
+        box(u + d * 0.78, v, 0.61, 1.81, color);
+      }
+      shadow(u + 0.42, v + 0.36, 1.45, 1.45);
+      at(u, v, 0, () => {
+        const tip = (j) => [1.41 * Math.sin((j * Math.PI) / 5), 1.41 * Math.cos((j * Math.PI) / 5)];
+        for (let j = 0; j < 10; j++) path([[0, 0], tip(j), tip(j + 1)], j % 2 ? color : white);
+        oval(0, 0, 0.11, 0.11, "#f5d194");
+      });
+    }
+  if (near(-6, RA + 7, 3)) {
+    shadow(-5.38, RA + 7.73, 2.19, 2);
+    box(-6, RA + 7, 3.89, 3.5, white);
+    box(-6, RA + 7, 3.72, 3.33, red);
+    box(-6, RA + 7, 1.96, 0.55, white);
+    box(-6, RA + 7, 0.55, 1.96, white);
+    label(-6, RA + 7, "Cankurtaran", red, 2.22);
+  }
+  for (const d of [-1, 1]) {
+    const u = d * 4,
+      v = RA + 5 + d * 1.554;
+    box(u, v, 0.091, 0.95, white);
+    box(u + 0.44, v - 0.33, 0.95, 0.45, red);
+  }
+}
+
+// src/verge.js
+// Keep roadside furniture on the mapped verge. Leave gaps at junctions.
+const vergeTiles = new Map();
+function streetFurniture() {
+  const x = Kt.position.x,
+    z = Kt.position.z;
+  const tx = Math.floor(x / 64),
+    tz = Math.floor(z / 64);
+  for (const [key, g] of vergeTiles) {
+    const d = Math.hypot(g.position.x - x, g.position.z - z);
+    g.visible = d < 145;
+    if (d > 216) {
+      Me.remove(g);
+      for (const m of g.children) m.geometry.dispose();
+      vergeTiles.delete(key);
+    }
+  }
+  for (const [ox, oz] of [
+    [0, 0],
+    [1, 0],
+    [-1, 0],
+    [0, 1],
+    [0, -1],
+    [1, 1],
+    [-1, 1],
+    [1, -1],
+    [-1, -1],
+  ]) {
+    const key = [tx + ox, tz + oz].join("/");
+    if (vergeTiles.has(key)) continue;
+    const u = (tx + ox) * 64 + 32,
+      v = (tz + oz) * 64 + 32;
+    const group = ce(Me, u, 0, v);
+    for (const s of streets) {
+      const len = Math.sqrt(s.length),
+        width = 2 * (s.radius - 5);
+      if (
+        len < 2 ||
+        width < 4 ||
+        Math.abs(s.x0 + s.dx / 2 - u) > 40 + Math.abs(s.dx / 2) ||
+        Math.abs(s.z0 + s.dz / 2 - v) > 40 + Math.abs(s.dz / 2)
+      )
+        continue;
+      const count = Math.ceil(len / 1.55),
+        step = len / count,
+        a = s.dx / len,
+        b = s.dz / len;
+      const center = s.z0 > 480 && s.z0 < 900 && s.x0 > -570 && s.x0 < 30;
+      const curb = center || s.name === "Sahil Caddesi" || s.name === "Maden Yolu Caddesi";
+      for (let j = 0; j < count; j++) {
+        const dist = step * (j + 0.5),
+          px = s.x0 + a * dist,
+          pz = s.z0 + b * dist;
+        if (px < u - 32 || px >= u + 32 || pz < v - 32 || pz >= v + 32) continue;
+        const h = It(px, pz),
+          slope = (It(px + a, pz + b) - It(px - a, pz - b)) * 0.5;
+        const road = ce(group, px - u, h, pz - v, Math.atan2(a, b));
+        road.rotation.order = "YXZ";
+        road.rotation.x = -Math.atan(slope);
+        if (width >= 7 && j % 4 < 2) S(road, 0xe7e2ce, 0, 0.115, 0, 0.105, 0.012, step + 0.01);
+        for (const side of [-1, 1]) {
+          const offset = (side * width) / 2,
+            rx = px + b * offset,
+            rz = pz - a * offset;
+          if (
+            streets.some((t) => {
+              if (t === s || !t.length || Math.abs(t.dx * a + t.dz * b) > 0.91 * Math.sqrt(t.length))
+                return false;
+              const k = wt(((rx - t.x0) * t.dx + (rz - t.z0) * t.dz) / t.length);
+              return Math.hypot(rx - t.x0 - t.dx * k, rz - t.z0 - t.dz * k) < t.radius - 4.55;
+            })
+          )
+            continue;
+          if (width >= 7) S(road, 0xe0ded0, offset - side * 0.25, 0.116, 0, 0.083, 0.012, step + 0.01);
+          if (!curb || NP(rx, rz, 0.18)) continue;
+          S(road, center && j % 2 ? 0xd5aa47 : 0xd3cfc1, offset, 0.048, 0, 0.21, 0.38, step - 0.015);
+          if (!NP(rx + b * side * 0.5, rz - a * side * 0.5, 0.3))
+            S(road, 0xbeb8aa, offset + side * 0.53, -0.02, 0, 0.87, 0.47, step - 0.021);
+          if (j % 9 === 4 && center) {
+            const gx = rx + side * b * 2.1,
+              gz = rz - side * a * 2.1;
+            if (!NP(gx, gz, 1.1)) {
+              const bush = ce(group, gx - u, It(gx, gz), gz - v);
+              const tall = Math.sin(gx * 3 + gz) > 0.12;
+              if (tall) H(bush, 0x69503a, 0, 1.15, 0, 0.115, 2.9, 0.08, 6);
+              for (let q = 0; q < 7; q++) {
+                const angle = q * 2.4,
+                  r = tall ? 1.18 : 0.6;
+                C5(
+                  bush,
+                  hv,
+                  [0x43632e, 0x637b3b, 0x7e8c47, 0x4c6a3b][q % 4],
+                  Math.cos(angle) * r * 0.8,
+                  (tall ? 2.8 : 0.43) + r * Math.sin(q * 5) * 0.58,
+                  Math.sin(angle) * r * 0.8,
+                  r * 0.96,
+                  r,
+                  r * 0.92,
+                );
+              }
+            }
+          }
+          if (side === 1 && j % 20 === 8) {
+            const pos = [rx + b * 0.66, rz - a * 0.66];
+            if (NP(...pos, 0.3)) continue;
+            const pole = ce(group, pos[0] - u, It(...pos), pos[1] - v, Math.atan2(a, b));
+            H(pole, 0x777a78, 0, 3.7, 0, 0.095, 7.9, 0.071, 7);
+            st(pole, 0x767879, [0, 6.4, 0], [-1.36, 6.96, 0], 0.043);
+            S(pole, 0x545e60, -1.38, 6.96, 0, 0.74, 0.14, 0.29);
+            S(pole, 0xffefc7, -1.38, 6.88, 0, 0.65, 0.052, 0.24);
+            if (j + 20 < count && !NP(pos[0] + a * step * 20, pos[1] + b * step * 20, 0.3)) {
+              const rise = It(pos[0] + a * step * 20, pos[1] + b * step * 20) - It(...pos);
+              const wire = (t) => [0, 7.43 + rise * t - 2.6 * t * (1 - t), step * 20 * t];
+              for (let k = 0; k < 6; k++) st(pole, 0x454644, wire(k / 6), wire((k + 1) / 6), 0.017, 4);
+            }
+          }
+        }
+      }
+    }
+    vergeTiles.set(key, At(group, false));
+    break;
+  }
+}
+function daylight() {
+  const h = (x.time % 720) / 720;
+  const warmth = Math.max(0, Math.min(1, (h - 0.68) * 3.5)) * (1 - yr);
+  pi.color.setRGB(1, 0.965 - 0.39 * warmth, 0.91 - 0.58 * warmth);
+  pi.position.set(
+    ze + Math.cos(h * Math.PI) * 34,
+    Kt.position.y + 10 + Math.sin(h * Math.PI) * 33,
+    Ve + 19,
+  );
+  m5.intensity *= 0.86;
+  Me.fog.density += 0.00029;
+  d4.material.uniforms.low.value.lerp(new x0(0xffbd88), warmth * 0.66);
 }
 
 // src/bus.js
