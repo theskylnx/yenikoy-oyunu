@@ -1,14 +1,31 @@
 # Yeniköy – Karadeniz Çiftliği
 
-Arnavutköy ve Karadeniz kıyısında geçen tarım ve keşif oyunu.
+İstanbul Arnavutköy’de çiftlik işleri, komşuluk ve Karadeniz kıyısını konu alan tarayıcı oyunu.
 
-## Çalıştırma
-Python 3 ile depo kökünde `python -m http.server 8000 --directory dist` komutunu çalıştırın; ardından `http://localhost:8000` adresini açın. Ek paket kurulumu gerekmez.
+## Oynama
 
-- `dist/index.html`: Oyun, sahneler, kontroller ve oyun mantığı.
-- `dist/yenikoy-map.json`: Harita verisi.
+- `dist/index.html` tek başına açılabilir. Yerel HTTP sunucusu için depo kökünde `python -m http.server 8000 --directory dist` çalıştırın.
+- [Standart görünüm](http://localhost:8000/) WebGL 2 ile açılır. Bağlam veya sahne başlatılamazsa otomatik olarak Canvas 2D devreye girer.
+- [Hafif görünüm](http://localhost:8000/?mode=2d) doğrudan Canvas 2D kullanır. Bu modda 3B sahne veya GPU bağlamı kurulmaz. Her iki görünümde aynı HTML indirilir.
+- Ayarlardan görünüm değiştirilebilir. Aynı site adresinde ve tarayıcı profilinde üç kayıt yuvası iki mod arasında paylaşılır. Ayrı bir alan adına veya cihaza kayıtlar kendiliğinden taşınmaz.
+- WASD veya ok tuşlarıyla yürü, fare veya parmağınla sürükleyerek yön değiştir. E veya boşluk etkileşim, F traktör, R sahilde bisiklet, T sohbet, C kuzey, M harita, K köy hayatı, B çiftlik defteri, Esc menü. Dokunmatik ekranda sol kol ve sağdaki eylem düğmeleri kullanılabilir.
 
-## Ortak geliştirme
-Her geliştirici kendi dalında çalışsın; değişiklikler test edildikten sonra Pull Request ile main dalında birleştirilsin.
+## Oyun
 
-Başlangıç: yayımlanmış 3. sürüm. Henüz yayımlanmamış Codex değişiklikleri bu depoda bulunmayabilir. Canlı Sites projesi ve yayınlama ayarları ayrı tutulur.
+Köy hayatı düğmesiyle Emine’nin araka bostanından başlayın. Köy kahvesi, Mimoza Sokağı ve kıyıda yapılan seçimler meydandaki düğünü ve sonraki siparişleri etkiler. Yön oku hedefin kuş uçuşu yönünü verir. Haritada 336K sekmesinden durak seçip duraktaki 336K düğmesiyle yolculuğa çıkabilirsiniz.
+
+Dokuz çiftlik ve kıyı görevine sol üstteki karttan ulaşılır. Yeni sezon para, hayvanlar, ürünler, komşuluk ve balık rekorlarını korur.
+
+## Kaynaklar ve sınırlar
+
+- Yayımlanmış üçüncü sürümün haritası kullanılır. Yol ve kıyı geometrisi © [OpenStreetMap katkıcıları](https://www.openstreetmap.org/copyright), ek bina izleri [Microsoft](https://github.com/microsoft/GlobalMLBuildingFootprints) (ODbL). Yükseklikler Copernicus DEM GLO-30. Modified Copernicus DEM data (2021). Contains modified Copernicus Sentinel data 2025 (22.07.2025).
+- [Ceylin Arslan, Yıkmak ve Yaratmak Arasında, Yeniköy Örneği](https://dergipark.org.tr/en/download/article-file/4415122#page=21) araka ve yerel üretimle ilgili saha verileri içerir. [İstanbul Üniversitesi tezindeki köy gözlemleri](https://nek.istanbul.edu.tr/ekos/TEZ/59701.pdf) kahve, incir reçeli ve düğün sahnelerine esin verdi.
+- [İETT 336K](https://iett.istanbul/RouteDetail?hkod=336K) hattının ilk beş durağı oyunda temsil edilir. Durakların konumu, binaların cepheleri, yükseklikleri ve etkileşim yerleri yaklaşık olarak modellenmiştir. Karakterler ve siparişler kurgu, sefer süreleri oyun içindir. Oyun gerçek ulaşım, avlanma veya yüzme rehberi olarak kullanılamaz.
+
+## Geliştirme
+
+`node build.cjs` komutu `src` dizinindeki oyun kodunu, CSS’i ve arazi bölümlerini `dist/index.html` içindeki işaretlenmiş alanlara yerleştirir ve JavaScript sözdizimini denetler. HTML aynı zamanda özgün gömülü motor, harita, sesler, dokular ve fontlar için ana şablondur. Derlemeden önce silmeyin. `dist/yenikoy-map.json` gömülü haritanın inceleme kopyasıdır.
+
+Tarayıcı testleri için Node.js, Chrome ve `npm install --no-save --no-package-lock playwright-core` gerekir. `node --test tests/game.cjs` ile çalıştırın. Chrome standart konumda değilse CHROME_PATH değişkenini ayarlayın. Her test geçici bir tarayıcı profili açar.
+
+Her geliştirici ayrı bir dalda çalışır. Test edilen değişiklikler Pull Request ile main dalına alınır. GitHub ve Sites yayınları birbirinden bağımsızdır.

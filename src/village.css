@@ -1,0 +1,425 @@
+#village {
+  position: absolute;
+  top: calc(var(--edge) + var(--circle) + 101px);
+  left: var(--edge);
+  padding: 9px 14px;
+  gap: 8px;
+  background: linear-gradient(#24755e, #14503f);
+  color: #fffdf0;
+  border: 2px solid #fffee8;
+  box-shadow:
+    0 3px 0 #173e2e,
+    0 6px 12px #38260e35;
+  font:
+    600 17px Fredoka,
+    Nunito;
+}
+#village i {
+  width: 21px;
+  color: #ffe09c;
+}
+#village small {
+  border-left: 1px solid #fff5;
+  padding-left: 9px;
+  color: #ffdf93;
+  font: 900 13px Nunito;
+}
+#village.following i {
+  background: #ffdf93;
+  clip-path: polygon(50% 0, 95% 95%, 50% 74%, 5% 95%);
+  aspect-ratio: 1;
+  transform: rotate(var(--bearing));
+}
+#village.following svg {
+  display: none;
+}
+.v-cover,
+.v-quote {
+  background: linear-gradient(115deg, #104d44, #31795e);
+  border-radius: 18px;
+  color: #fffef2;
+  padding: 17px;
+}
+.v-cover small,
+.v-cover h2 {
+  color: #ffdf93;
+}
+.v-cover h2 {
+  font-size: 24px;
+  margin: 5px 0;
+}
+.v-quote {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.v-quote i {
+  color: #ffdf93;
+  width: 34px;
+  flex: none;
+}
+.v-list {
+  display: grid;
+  gap: 5px;
+}
+.v-list button {
+  color: #49331c;
+  text-align: left;
+  background: #f4e9d0;
+  display: grid;
+  grid-template-columns: 28px 1fr 14px;
+  gap: 10px;
+  padding: 10px 13px;
+}
+.v-list i,
+.v-list b {
+  color: #316852;
+}
+.v-list button.active {
+  background: #fee0a0;
+}
+.v-list small {
+  display: block;
+  font-weight: 700;
+  margin-top: 4px;
+}
+.v-note {
+  padding: 9px;
+  border-radius: 14px;
+  text-align: center;
+  background: #f6e7c7;
+}
+.v-pods,
+.v-rack {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 15px;
+  background: #e8d4af;
+  border-radius: 16px;
+}
+.v-pods button {
+  background: #49802e;
+  flex-direction: column;
+  padding: 7px 5px 12px;
+  transform: rotate(9deg);
+  border-radius: 50% 28% 50% 24%;
+  box-shadow: inset 4px -4px #335f23;
+  gap: 2px;
+  min-height: 92px;
+  width: 38px;
+}
+.v-pods b {
+  background: #afe563;
+  width: 21px;
+  height: 21px;
+  border-radius: 50%;
+  box-shadow:
+    inset -3px -3px #77ae32,
+    inset 2px 2px #deffa9;
+}
+.v-pods .dry {
+  filter: sepia(0.85);
+  transform: rotate(-7deg);
+}
+.v-pods button:disabled {
+  opacity: 0.35;
+}
+.v-pods button:disabled b {
+  display: none;
+}
+.v-rack {
+  background: #87502e;
+  box-shadow:
+    inset 0 -9px #643419,
+    inset 0 -14px #bd8354;
+}
+.v-rack b {
+  display: grid;
+  place-items: center;
+  background: #fffae6;
+  height: 68px;
+  width: 48px;
+  box-shadow: 0 4px #c8bca2;
+  border-radius: 6px;
+  font:
+    600 30px Fredoka,
+    Nunito;
+}
+.v-rack b:after {
+  content: "";
+  border-radius: 50%;
+  background: currentColor;
+  width: 9px;
+  height: 9px;
+}
+.v-rack.hand {
+  background: #186558;
+  box-shadow: none;
+}
+.v-rack button {
+  padding: 0;
+  border-radius: 5px;
+  background: transparent;
+}
+.v-net {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  background: #28637a;
+  border-radius: 16px;
+  padding: 10px;
+}
+.v-net button {
+  border-radius: 0;
+  background:
+    linear-gradient(transparent 47%, #d6c69e 47% 53%, transparent 53%),
+    linear-gradient(90deg, transparent 48%, #d6c69e 48% 52%, transparent 52%);
+  box-shadow: none;
+  min-height: 64px;
+}
+.v-net button:before {
+  content: "";
+  display: block;
+  width: 16px;
+  height: 16px;
+  background: #fce5b2;
+  border: 5px solid #d8be84;
+  border-radius: 50%;
+}
+.v-net .gap:before {
+  background: #28637a;
+  border-color: #ffa75f #28637a #ffa75f #ffa75f;
+}
+.v-heat {
+  position: relative;
+  height: 22px;
+  border-radius: 20px;
+  background: linear-gradient(90deg, #e4b458 32%, #499353 32% 68%, #d95f38 68%);
+  margin: 16px 4px;
+}
+.v-heat b {
+  position: absolute;
+  top: -7px;
+  height: 36px;
+  width: 8px;
+  background: #482715;
+  box-shadow: 0 0 0 2px white;
+  border-radius: 10px;
+  translate: -50%;
+  animation: stir 1.6s ease-in-out alternate infinite;
+}
+@keyframes stir {
+  from {
+    left: 1%;
+  }
+  to {
+    left: 99%;
+  }
+}
+main {
+  grid-template-columns: minmax(0, 1fr);
+}
+main canvas {
+  max-width: 100%;
+}
+#title h1 {
+  line-height: 1.16;
+}
+#close {
+  flex: none;
+}
+#area {
+  max-width: 32vw;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@media (max-width: 910px), (max-height: 540px) {
+  #village {
+    top: 135px;
+    font-size: 15px;
+    padding: 7px 11px;
+  }
+  #village i {
+    width: 18px;
+  }
+  #location {
+    display: none;
+  }
+}
+@media (max-width: 690px) {
+  #village {
+    top: 121px;
+  }
+  #visit {
+    top: 170px;
+  }
+}
+@media (max-width: 550px) {
+  #visit {
+    top: 172px;
+  }
+  #stamina {
+    top: 32%;
+  }
+  #toast {
+    width: max-content;
+    bottom: 40%;
+  }
+  #title h1 {
+    font-size: 21px;
+  }
+  .v-pods,
+  .v-rack {
+    gap: 8px;
+    padding: 12px;
+  }
+}
+@media (max-height: 490px) {
+  #village {
+    top: 123px;
+  }
+  #visit {
+    top: 65px;
+  }
+  #stamina {
+    top: 44%;
+  }
+  #toast {
+    bottom: 28%;
+    max-width: 44vw;
+  }
+  #pack {
+    font-size: 14px;
+    gap: 4px;
+  }
+}
+@media (max-height: 345px) {
+  #village {
+    top: 112px;
+    padding: 5px 9px;
+  }
+  #joystick {
+    width: 93px;
+  }
+}
+@media (max-width: 390px) {
+  #day,
+  #clock b {
+    display: none;
+  }
+  #title {
+    padding: 9px 12px;
+  }
+}
+@media (max-width: 350px) {
+  #ui nav {
+    gap: 3px;
+  }
+  #ui nav button {
+    width: 36px;
+    height: 36px;
+  }
+  #cash {
+    padding: 2px 6px;
+  }
+  #clock {
+    padding: 2px 6px;
+  }
+  #money {
+    font-size: 12px;
+  }
+}
+#ui.on-bus > :not(#rideInfo):not(#actions):not(#toast) {
+  display: none;
+}
+#ui.on-bus #rideInfo {
+  bottom: 12%;
+  max-width: 90%;
+  white-space: normal;
+}
+@media (max-height: 500px) {
+  #ui.on-bus #rideInfo {
+    left: 12px;
+    translate: none;
+    max-width: 46%;
+  }
+}
+#rendererHint:not(:empty) {
+  position: absolute;
+  top: var(--edge);
+  left: var(--edge);
+  border-radius: 18px;
+  padding: 7px 13px;
+  color: #fff8e0;
+  background: #113b36db;
+  font-size: 14px;
+}
+body[data-mode="2d"] #location {
+  background: #153932db;
+  padding: 5px 14px;
+  border-radius: 16px;
+}
+body[data-mode="2d"] #intro {
+  background: linear-gradient(#16452e33, transparent 47%, #12362e80);
+}
+@media (max-width: 680px) {
+  #rendererHint:not(:empty) {
+    top: auto;
+    left: auto;
+    bottom: 2px;
+    right: 4px;
+    font-size: 12px;
+    padding: 3px 8px;
+  }
+}
+/* Leave the centre of the playfield and the fishing float visible. */
+#rideInfo:not([hidden]) ~ #toast {
+  display: none;
+}
+@media (orientation: portrait) and (max-width: 550px) {
+  #rideInfo {
+    bottom: 30%;
+    max-width: 94%;
+    white-space: normal;
+  }
+  #toast {
+    top: 27%;
+    bottom: auto;
+    max-width: 88vw;
+  }
+  #visit {
+    top: 164px;
+  }
+}
+@media (max-height: 490px) and (orientation: landscape) {
+  #rideInfo {
+    bottom: 20%;
+    max-width: 44vw;
+    white-space: normal;
+  }
+  #toast {
+    top: 16%;
+    bottom: auto;
+    max-width: 34vw;
+    min-width: 0;
+    padding: 6px 10px;
+    font-size: 12px;
+  }
+  #stamina {
+    top: 19%;
+    max-width: 34vw;
+  }
+}
+@media (max-width: 580px) and (orientation: landscape) {
+  #pack {
+    left: 44%;
+    gap: 2px;
+  }
+  #pack b {
+    margin: 0;
+  }
+  #pack i {
+    width: 20px;
+  }
+}
