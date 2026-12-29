@@ -1,37 +1,5 @@
 // World units are metres. Rotate the map around the player, keeping text upright.
 let canvasGeography;
-// Keep the roof aligned with the longest mapped wall. Projecting all corners
-// into the wall's frame also works for the irregular annexes in the village.
-function roofFrame(points) {
-  let angle = 0,
-    longest = 0;
-  for (let i = 1; i < points.length; i++) {
-    const dx = points[i][0] - points[i - 1][0],
-      dz = points[i][1] - points[i - 1][1];
-    const length = dx * dx + dz * dz;
-    if (length > longest) {
-      longest = length;
-      angle = Math.atan2(dz, dx);
-    }
-  }
-  const cos = Math.cos(angle),
-    sin = Math.sin(angle);
-  const us = points.map(([x, z]) => x * cos + z * sin),
-    vs = points.map(([x, z]) => z * cos - x * sin);
-  const lo = Math.min(...us),
-    hi = Math.max(...us),
-    top = Math.min(...vs),
-    bottom = Math.max(...vs);
-  const u = (lo + hi) / 2,
-    v = (top + bottom) / 2;
-  let a = (hi - lo) / 2,
-    b = (bottom - top) / 2;
-  if (a < b) {
-    [a, b] = [b, a];
-    angle += Math.PI / 2;
-  }
-  return { x: u * cos - v * sin, z: u * sin + v * cos, angle, a, b };
-}
 function drawCanvasGame(c, w, h) {
   const cx = w / 2,
     cy = h * (XA ? 0.5 : 0.55),
@@ -91,7 +59,14 @@ function drawCanvasGame(c, w, h) {
     fn();
     c.restore();
   }
-  const shadow = (u, v, s, t) => oval(u + 0.12, v + 0.16, s, t, "#203d3d48");
+  const shadow = (u, v, s, t) =>
+    oval(
+      u - 0.39 * Math.cos(day * Math.PI) * s,
+      v + (0.12 - 0.38 * Math.sin(day * Math.PI)) * t,
+      s * (1 + 0.34 * Math.abs(Math.cos(day * Math.PI))),
+      t,
+      yr > 0.6 ? "#21394130" : "#203d3d51",
+    );
   function tree(u, v, s) {
     const sway = Math.sin(time * 1.8 + v) * 0.04 * s;
     shadow(u + s * (0.8 - day * 1.6), v + 0.53 * s, s * 1.1, s * 0.86);
@@ -208,7 +183,7 @@ function drawCanvasGame(c, w, h) {
         for (const [x, z] of p) line.lineTo(x, z);
         return { ...bounds(p, size), line, paved: !!name && size >= 4 };
       }),
-      homes: xv.map(([, p], i) => ({ ...bounds(p), record: centreBuildings[i] })),
+      homes: xv.map(([, p], i) => ({ ...bounds(p), plan: villagePlans[i], kind: xv[i][0] })),
       piers: [...dA.jetties, dA.quay].map((p) => bounds(p)),
     };
   }
@@ -253,21 +228,52 @@ function drawCanvasGame(c, w, h) {
         color,
       );
     };
-    sea(28, "#e9c37d");
-    sea(25, "#e5ca9b");
-    sea(3, "#edbc75");
-    sea(0.75 + Math.sin(time) * 0.38, "#fffada");
-    sea(0.28 + Math.sin(time) * 0.38, "#83c4bb");
-    sea(-2, "#529ca1");
-    sea(-6, "#277789");
-    sea(-14, "#195672");
-    for (let i = 1; i <= 6; i++) {
+    sea(28, "#e0c695");
+    sea(23, "#ebd4a4");
+    sea(4.1, "#c8ad83");
+    const wind = Math.min(1, Cr.force.value * 0.65);
+    // A gradient in each strip follows the actual bend of the beach.
+    const depth = c.createLinearGradient(0, 0, 0, -37);
+    depth.addColorStop(0, "#9fcbb8");
+    depth.addColorStop(0.055, "#61aaa5");
+    depth.addColorStop(0.19, "#377f8c");
+    depth.addColorStop(0.48, "#205d75");
+    depth.addColorStop(1, "#143e5c");
+    const wash = edge.map(([u, v]) => [
+      u,
+      v + 0.5 + (0.4 + wind * 0.5) * Math.sin(time * 1.38 + u * 0.13) + 0.11 * Math.cos(u * 2 - time),
+    ]);
+    sea(-30, "#143e5c");
+    for (let j = 1; j < wash.length; j++) {
+      const [u, v] = wash[j - 1],
+        [a, b] = wash[j];
+      if (Math.max(v, b) < Ve - radius || Math.min(v, b) > Ve + radius + 40) continue;
+      c.save();
+      c.translate(u, v);
+      c.transform(1, (b - v) / (a - u), 0, 1, 0, 0);
+      c.fillStyle = depth;
+      c.fillRect(-0.04, -39, a - u + 0.08, 39);
+      c.restore();
+    }
+    path(wash, "#dffff47a", 0.51);
+    path(wash, "#fffbea", 0.115);
+    for (let j = 0; j < 5; j++) {
+      const advance = (j * 4 + 20 - ((time * 1.35) % 20)) % 20;
+      c.globalAlpha = Math.min(1, advance / 1.7) * (1 - advance / 20) * (0.58 + wind * 0.4);
       const wave = edge.map(([u, v]) => [
         u,
-        v - i * 3 + 0.44 * Math.sin(u * 1.4 + time + i) + 0.61 * Math.sin(i + time),
+        v -
+          advance +
+          0.36 * Math.sin(u * 0.79 - time * 0.58) +
+          0.55 * Math.sin(u * 0.13 + time * 0.85 + advance * 0.15),
       ]);
-      path(wave, "#c0f6e68c", 0.096);
+      c.setLineDash([2.4, 0.32, 1.5, 1.1, 0.45, 0.17]);
+      c.lineDashOffset = edge[0][0] + time * 0.36;
+      path(wave, "#e4fff9", 0.08 + 0.12 * wind);
     }
+    c.setLineDash([]);
+    c.lineDashOffset = 0;
+    c.globalAlpha = 1;
   }
   // Stable world-space details. No flicker when the camera turns.
   const pitch = zoom < 14 ? 4 : 2;
@@ -278,8 +284,15 @@ function drawCanvasGame(c, w, h) {
         t = f - Math.floor(f),
         u = i + t * pitch,
         v = j + t * t * pitch;
-      if (v < shore) {
-        box(u + 0.31 * Math.sin(time + u), v, 0.12 + t * 0.83, 0.065, "#ffffff80");
+      if (v < Dt(u)) {
+        const glint = (0.5 + 0.5 * Math.sin(2.1 * time + u * 0.22 - v * 0.62)) * harborExposure(u, v);
+        oval(
+          u + 0.24 * Math.sin(time + u),
+          v,
+          0.1 + t * glint * 0.59,
+          0.024 + 0.025 * t,
+          glint > 0.88 ? "#fff5cfaa" : "#9ce1ee49",
+        );
         continue;
       }
       if (v < shore + 27) {
@@ -332,6 +345,9 @@ function drawCanvasGame(c, w, h) {
       path(pier.p, "#aea994");
       path(pier.p, "#797c71", 0.27);
     }
+  paintRiprap({ near, oval, time });
+  paintHarbor({ c, near, at, box, oval, path, shadow, label, time });
+  paintPromenade({ near, at, box, oval, shadow });
   if (ze < -1900 && Ve < -800) {
     path(Ei, "#207db4", 2.5);
     path(Ei, paper, 0.113);
@@ -355,7 +371,7 @@ function drawCanvasGame(c, w, h) {
   // Cast all shadows on the ground first, keeping neighbouring roofs clean.
   c.save();
   for (const house of houses) {
-    const floors = house.record?.levels ?? 2;
+    const floors = house.plan.levels;
     c.save();
     c.translate(1.3 * floors * (1 - day * 2), 0.68 * floors);
     path(house.p, "#3029235e");
@@ -363,7 +379,7 @@ function drawCanvasGame(c, w, h) {
   }
   c.restore();
   for (const house of houses) {
-    const { x: u, z: v, angle, a, b } = (house.roof ??= roofFrame(house.p));
+    const { x: u, z: v, angle, a, b } = house.plan.roof;
     const variant = Math.abs(Math.floor(u * 17 + v * 23));
     const tint = ["#bd6043", "#ae5034", "#bc6c4d", "#a35340", "#c6754b", "#a84c37", "#a56147", "#946152"][
       variant % 8
@@ -375,7 +391,7 @@ function drawCanvasGame(c, w, h) {
     c.clip();
     c.translate(u, v);
     c.rotate(angle);
-    const ridge = Math.max(0, a - b * 0.81);
+    const ridge = Math.max(0, a - b);
     const light = Math.cos(angle) + Math.sin(angle) * (2 * day - 1);
     // Half-pitched hips, shaded in world coordinates as the sun moves.
     box(0, light > 0 ? b / 2 : -b / 2, 2 * a, b, "#47202350");
@@ -418,6 +434,14 @@ function drawCanvasGame(c, w, h) {
       }
     }
     c.restore();
+    if (house.kind !== "mosque" && house.plan.entryBay >= 0) {
+      const { edges, front, entry } = house.plan,
+        e = edges[front];
+      at(entry[0], entry[1], Math.atan2(e.nx, -e.nz), () => {
+        box(0, -0.19, 1.4, 0.51, "#5e4733");
+        box(0, -0.39, 1.25, 0.14, "#f4d8a2");
+      });
+    }
   }
   if (near(-138, 672.4, 7)) {
     at(-138, 672.4, 0.45, () => {
@@ -447,6 +471,7 @@ function drawCanvasGame(c, w, h) {
       });
       label(p.x, p.z, p.name, school ? blue : "#a72536", 0.56);
     }
+  paintPlots({ near, box, oval, label });
   if (near(0, 0, 39)) {
     for (let j = -3; j <= 3; j++) tree(-11.6, j * 4.2, 1.25 + 0.15 * Math.sin(j));
     for (let j = -2; j <= 2; j++) tree(10.4 + 0.73 * Math.cos(j), j * 3.5 + 6, 1.29);
@@ -457,6 +482,7 @@ function drawCanvasGame(c, w, h) {
       for (let j = -11; j <= 11; j += 2) box(k * 5.35, j, 0.23, 0.37, wood);
       box(k * 5.35, 0, 0.11, 22, wood);
     }
+    paintBeds({ box, oval, near, label });
     const selected = Sc();
     os.forEach(({ x: u, z: v }, i) => {
       if (!near(u, v)) return;
@@ -630,8 +656,19 @@ function drawCanvasGame(c, w, h) {
       box(0.21, 0.28, 2.37, 3.67, "#16283746");
       if (x.tool) {
         box(0, 1.92, 0.32, 1.4, ink);
-        box(0, 2.57, 4.75, 0.589, x.tool === 3 ? blue : gold);
-        for (let j = -6; j <= 6; j++) box(j * 0.348, 2.91, 0.158, 0.53, x.tool === 3 ? "#6ad5ff" : ink);
+        if (x.tool === 2) {
+          box(0, 3.68, 2.32, 3.31, "#2b7688");
+          box(0, 3.68, 2.1, 3.06, "#635035");
+          for (let k = 0; k < Math.min(12, x.mel); k++)
+            oval(((k % 3) - 1) * 0.62, 2.54 + Math.floor(k / 3) * 0.76, 0.29, 0.35, "#8fb943");
+        } else {
+          box(0, 2.57, 4.75, 0.589, x.tool === 3 ? blue : gold);
+          for (let j = -6; j <= 6; j++) box(j * 0.348, 2.91, 0.158, 0.53, x.tool === 3 ? "#6ad5ff" : ink);
+          if (x.tool === 3 && bt && kr > 0.04)
+            for (let j = -4; j <= 4; j++)
+              for (let k = 0; k < 3; k++)
+                oval(j * 0.6, 3.1 + ((time * 3 + k / 3) % 1), 0.045, 0.132, "#77ddff");
+        }
       }
       for (const d of [-1, 1]) {
         for (const s of [-1, 1]) {
@@ -665,7 +702,7 @@ function drawCanvasGame(c, w, h) {
     });
     label(ze, Ve, "336K", blue, 0);
   } else if (!bt) {
-    if (VA) oval(ze, Ve, 0.824, 0.562, "#daf9eba1");
+    paintSwimming({ at, oval, box, path, label });
     if (PA)
       at(ze, Ve, -Ft, () => {
         box(0, 0, 0.139, 2.28, ink);
@@ -716,8 +753,26 @@ function drawCanvasGame(c, w, h) {
   c.restore();
   c.save();
   if (!XA) {
-    const light = c.createRadialGradient(w * 0.39, h * 0.38, 0, w * 0.5, h * 0.5, Math.hypot(w, h) * 0.56);
-    light.addColorStop(0, "#ffea8821");
+    // Overhead play shows moving cloud shadows instead of obscuring the map.
+    const drift = (time * 14 - ze * zoom * 0.06) % (w * 1.7);
+    for (let k = -1; k <= 2; k++) {
+      const u = drift + w * (k * 1.7 - 0.34),
+        v = h * (0.53 + 0.24 * Math.sin(time * 0.081 + Ve * 0.02 + k));
+      if (u < -0.75 * w || u > 1.75 * w) continue;
+      c.save();
+      c.translate(u, v);
+      c.scale(w * 0.63, h * 0.38);
+      const cloud = c.createRadialGradient(0, 0, 0, 0, 0, 1);
+      cloud.addColorStop(0, "rgba(30,54,76," + (0.13 + 0.12 * yr) + ")");
+      cloud.addColorStop(1, "rgba(30,54,76,0)");
+      c.fillStyle = cloud;
+      c.fillRect(-1, -1, 2, 2);
+      c.restore();
+    }
+    const sx = w * (0.5 + 0.49 * Math.cos(day * Math.PI + yaw)),
+      sy = h * (0.4 + 0.31 * Math.sin(yaw));
+    const light = c.createRadialGradient(sx, sy, 0, w * 0.5, h * 0.5, Math.hypot(w, h) * 0.76);
+    light.addColorStop(0, dusk > 0.1 ? "#ff912c59" : "#fff0a334");
     light.addColorStop(0.54, "#ffe88b00");
     light.addColorStop(1, "#17353957");
     c.fillStyle = light;

@@ -7,6 +7,7 @@ function Ii() {
     T0("nMel", x.mel),
     T0("nMilk", x.milk + x.cream),
     T0("nGrain", x.grain));
+  melonHud();
   let [e, t, A] = ls(),
     r = Ze("mission").firstElementChild;
   (r.dataset.m !== e && ((r.dataset.m = e), (r.innerHTML = xr(x.finale ? "Trophy" : Lr[ls()[4]][4]))),
@@ -40,7 +41,7 @@ function Ii() {
     l = Sc(),
     c = LP.findIndex(({ position: u }, h) => !(x.cleaned & (1 << h)) && c0(u.x, u.z) < 3.7);
   if (((Ze("rideInfo").hidden = !PA && !aA), (Ze("ui").dataset.bite = aA === 2 ? "yes" : "no"), aA))
-    (T0("rideInfo", aA === 1 ? "Şamandırayı izle…" : "Balık vurdu!  •  " + HP.toFixed(1) + " sn"),
+    (anglingHud(),
       (a = aA === 1 ? ["Fish", "Bekle", () => {}] : ["Fish", "Çek!", bc]),
       (P = [
         "X",
@@ -80,6 +81,8 @@ function Ii() {
         : ze < -1950
           ? (a = ["Waves", "Plaj", Fc])
           : (a = ["Map", "Sahil", yenikoyBeach]));
+  else if (Math.abs(ze + 7.79) < 2.55 && Ve > -0.5 && Ve < 5.37)
+    a = ["Sprout", "Bahçe", () => gardenBook()];
   else if (c0(-8.3, 6.8) < 4.5) a = ["Sprout", "Kovan", Hv];
   else if (c0(0, 20) < 6) a = ["Trophy", "Yarış", Ov];
   else if (n && c0(-549, 842) < 6)
@@ -117,12 +120,42 @@ function Ii() {
           : o < 35 &&
             (a = ["Waves", "Deniz", () => Yt("Yüzmek için suya doğru yürü. Gücünü takip et!", 3200)]);
   }
+  if (
+    x.mel &&
+    !melonSeconds() &&
+    !bt &&
+    !PA &&
+    !VA &&
+    !aA &&
+    (a[1] === "Topla" || a[1] === "Tarla") &&
+    Math.abs(ze) < 7 &&
+    Math.abs(Ve) < 15
+  )
+    P = ["Sprout", "Dilimle", melonBook];
+  const plot = plotIndex();
+  if (plot >= 0 && !bt && !PA && !VA && !aA) {
+    const field = villageState().plots[plot];
+    a = [
+      "Wheat",
+      !field.own
+        ? "Tarla al"
+        : field.crop < 0
+          ? "Ekim"
+          : field.ready <= x.time
+            ? "Hasat"
+            : field.wet
+              ? "Tarlam"
+              : "Sula",
+      () => plotBook(plot),
+    ];
+    if (c0(L0, b0) < 2.85) P = ["Tractor", "Bin", Ps];
+  }
   if (((t2 = a), (Eu = P), Du("action", a), Du("alt", P), (Ze("stamina").hidden = !VA), VA)) {
     Ze("stamina").firstElementChild.textContent = zA
       ? "Kurtarma sürüyor"
       : ri < 24
         ? "Boğulma tehlikesi!"
-        : "Yüzme gücü • %" + Math.ceil(ri);
+        : (swimRun ? swimHint() : "Yüzme gücü") + " • %" + Math.ceil(ri);
     let u = Ze("stamina").querySelector("em");
     ((u.style.width = ri + "%"), (u.style.background = ri < 24 ? "#ff6242" : "#28cffa"));
   }
@@ -134,7 +167,10 @@ function X4(i, e) {
     i > 1940 ||
     e > 7300 ||
     e < Dt(i) - (bt ? -1 : i < -3e3 ? 670 : 125) ||
-    (ot(i + 3449) < 10 && ot(e + 2253) < 12) ||
+    (ot(i + 3449) < 17 &&
+      ot(e + 2253) < 19 &&
+      ot((i + 3449) * nt(1.19) - (e + 2253) * me(1.19)) < 14.76 &&
+      ot((i + 3449) * me(1.19) + (e + 2253) * nt(1.19)) < 7.82) ||
     (!bt && Lt(i - L0, e - b0) < 1.84) ||
     Lt(i, e - 20.8) < 2.29 ||
     zr.some((r, o) => x.animal[o].own && Lt(i - r.x, e - r.z) < 0.85)
@@ -178,7 +214,7 @@ function qv(i) {
     (e = 0),
     !Xi && ot(t) > 0.1 && (Ti *= Math.exp(-i * 3))),
     (kr = Lt(e, t)));
-  let r = i * (VA ? 2.7 : bt ? 13.1 : k0.ShiftLeft ? 7.5 : 4.97),
+  let r = i * (VA ? 2.7 : bt ? 13.1 : (k0.ShiftLeft ? 7.5 : 4.97) * (melonSeconds() ? 1.25 : 1)),
     o = ze + (e * nt(Ft) - t * me(Ft)) * r,
     n = Ve + (-e * me(Ft) - t * nt(Ft)) * r;
   if (
@@ -192,8 +228,9 @@ function qv(i) {
         })),
     bt && ((L0 = ze), (b0 = Ve), Wv()),
     (VA = !bt && !di(ze, Ve) && Ve < Dt(ze) - 6.4),
-    (ri = wt(ri + (VA ? -(4.45 + 1.55 * kr) : 14) * i, 0, 100)),
+    (ri = wt(ri + (VA ? -(1.2 + 2.55 * kr) : 14) * i, 0, 100)),
     ri <= 0 && Bu(),
+    swimTick(i),
     Fr && rA >= Fr && (!bt && !PA && !VA && ze < 4.58 && Sc() >= 0 && Yc(Sc()), (Fr = rA + 0.34)),
     Zi)
   ) {
@@ -260,6 +297,12 @@ addEventListener("keydown", (i) => {
     return;
   }
   if (i.code === "Enter" && i.target.closest?.("button")) return;
+  if (tourActive) {
+    if (i.code === "Escape") tourClose();
+    if (i.code === "ArrowRight") tourShow(tourIndex+1);
+    if (i.code === "ArrowLeft") tourShow(tourIndex-1);
+    return;
+  }
   if (XA && Ze("overlay").hidden) {
     i.code === "Enter" && i2(wi);
     return;

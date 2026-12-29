@@ -64,6 +64,10 @@ function villageState() {
     const v = x.village || {};
     const count = (n, max) => (Number.isInteger(n) ? Math.min(max, Math.max(0, n)) : 0);
     x.village = {
+      garden: v.garden,
+      melonUntil: Math.min(validTime(v.melonUntil), x.time + 65),
+      plots: restorePlots(v.plots),
+      swimBest: count(v.swimBest, 999999),
       stage: count(v.stage, 5),
       hearts: count(v.hearts, 99),
       pods: count(v.pods, 7),
@@ -688,10 +692,17 @@ function yenikoyBeach() {
   wA(
     "Yeniköy Sahili",
     "<p>Batıda mendirek, doğuda Salih’in balık sepetleri. Köye dönmek için haritadan Merkez’i seç.</p>" +
+      He(
+        "swim",
+        "Şamandıra yarışı" +
+          (villageState().swimBest ? " · " + (villageState().swimBest / 10).toFixed(1) + " sn" : " · 24 m"),
+        "Waves",
+        "blue",
+      ) +
       He("shore", "Salih’in yanına git", "Fish") +
       He("pier", "Yeniköy Mendireği", "Anchor") +
       He("west", "Karaburun Plajı", "Waves", "blue"),
-    (k) => (k === "shore" ? travelVillage(k) : k === "pier" ? e0(12) : Fc()),
+    (k) => (k === "swim" ? beginSwim() : k === "shore" ? travelVillage(k) : k === "pier" ? e0(12) : Fc()),
   );
 }
 Ze("village").onclick = villageBook;

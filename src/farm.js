@@ -50,6 +50,8 @@ function A2() {
         "Hava ve dalga koşulları",
         He("water", ["Değişken", "Sakin", "Dalgalı", "Yağmurlu"][x.weather]),
       ) +
+      He("backup", "Kayıt taşı · JSON", "FolderOpen", "blue") +
+      (!window.YenikoyAndroid && location.protocol.startsWith("http") ? '<p><a href="./Yenikoy-Cevrimdisi.zip" download>Çevrimdışı oyun paketini indir ↓</a></p>' : "") +
       He("mode", flatMode ? "3B modunu dene" : "Canvas 2D moduna geç", "Map", "blue") +
       He("full", "Tam ekran", "SlidersHorizontal", "blue") +
       He("info", "Nasıl oynanır?", "NotebookTabs") +
@@ -58,6 +60,7 @@ function A2() {
       Kv() +
       "</small>",
     (i) => {
+      if (i === "backup") return backupMenu(A2);
       if (i === "mode") {
         $A();
         if (!xc && !XA) {
@@ -101,7 +104,7 @@ function A2() {
   );
 }
 function Kv() {
-  return 'Harita © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap katkıcıları</a> (ODbL). Yükseklikler Copernicus DEM GLO-30 verisinden uyarlanmıştır. Modified Copernicus DEM data (2021). Ek bina izleri © <a target="_blank" rel="noopener" href="https://github.com/microsoft/GlobalMLBuildingFootprints">Microsoft</a> (ODbL). Cepheler, yükseklikler ve çiftlik temsildir.';
+  return 'Harita © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap katkıcıları</a> (ODbL). Yükseklikler Copernicus DEM GLO-30 verisinden uyarlanmıştır. Modified Copernicus DEM data (2021). Ek bina izleri © <a target="_blank" rel="noopener" href="https://github.com/microsoft/GlobalMLBuildingFootprints">Microsoft</a> (ODbL, yeni izler için <a href="CDLA-Permissive-2.0.txt" target="_blank" rel="noopener">CDLA Permissive 2.0</a>). Cepheler, yükseklikler ve çiftlik temsildir.';
 }
 function Cu() {
   wA(
@@ -109,7 +112,7 @@ function Cu() {
     (flatMode
       ? "<p>Canvas 2D modunda oyuncu ekranın ortasında kalır. Haritayı döndürmek için zemini sağa veya sola sürükle. Pusula ile kuzeye dön.</p>"
       : "") +
-      "<p>Köy hayatı düğmesiyle (K) düğün hazırlıklarına katıl. Komşuna git veya yön okunu takip et. Karşısında Konuş düğmesine dokun ya da E’ye bas.</p><p>Sol kol ile hareket et, ekranda sürükleyerek etrafa bak. Pusula düğmesiyle bakışını ortala. Sağdaki yeşil düğme yakındaki işi yapar.</p><p>Bilgisayarda WASD ile yürü, fareyi sürükleyerek bak. T ile misafirinle sohbet et. E ile etkileşime gir, F ile traktöre bin veya in. R bisiklet, C bakışı ortala, M harita, B çanta, Esc menü.</p><p>Görev kartı seni sıradaki işe götürür. Haritada bisiklet yolunu seç ve ileri sür. Balık için Yeniköy Mendireği veya Karaburun Limanı’na git. Oltayı at, şamandıra battığında Çek’e dokun.</p><p>Ürünler 70 saniyede büyür. Sulama aparatıyla bekleme süresini kısaltabilirsin. Mandanın sütünden kaymak yapıp daha çok kazanabilirsin.</p><p>Denizde gücünü takip et. Yorulmadan kıyıya dön veya yardım çağır. Oyundaki kurtarma gerçek deniz koşullarını temsil etmez.</p>" +
+      "<p>Köy hayatı düğmesiyle (K) düğün hazırlıklarına katıl. Komşuna git veya yön okunu takip et. Karşısında Konuş düğmesine dokun ya da E’ye bas.</p><p>Sol kol ile hareket et, ekranda sürükleyerek etrafa bak. Pusula düğmesiyle bakışını ortala. Sağdaki yeşil düğme yakındaki işi yapar.</p><p>Bilgisayarda WASD ile yürü, fareyi sürükleyerek bak. T ile misafirinle sohbet et. E ile etkileşime gir, F ile traktöre bin veya in. R bisiklet, C bakışı ortala, M harita, B çanta, Esc menü.</p><p>Görev kartı seni sıradaki işe götürür. Haritada bisiklet yolunu seç ve ileri sür. Balık için Yeniköy Mendireği veya Karaburun Limanı’na git. Oltayı at, şamandıra battığında Çek’e dokun.</p><p>B ile çiftlik defterini aç. Sebze bahçesinde araka, domates veya biber ek. Suladıktan sonra köye dön. Olgunlaşınca bahçeden toplayıp pazarda sat. Karpuzlar en geç 70 saniyede büyür. Sulama aparatıyla bekleme süresini kısaltabilirsin. Mandanın sütünden kaymak yapıp daha çok kazanabilirsin.</p><p>Denizde gücünü takip et. Yorulmadan kıyıya dön veya yardım çağır. Oyundaki kurtarma gerçek deniz koşullarını temsil etmez.</p>" +
       He("map", "Haritaya bak", "Map"),
     _i,
   );
@@ -126,7 +129,7 @@ function Gv() {
             "Tek başına sür",
             "Buğday sıralarını otomatik biç",
             "Yanından geçtiğin tüm olgun karpuzları topla",
-            "Hasat sonrası büyümeyi hızlandır",
+            "Karpuzları hızlandır, arka püskürtücüyle sebze sıralarını sula",
           ][e],
           He(e, e === x.tool ? "Seçili" : e ? "Tak" : "Sök", "", e === x.tool ? "blue" : ""),
         ),
@@ -142,6 +145,8 @@ function Gv() {
   );
 }
 function Yo() {
+  const beds = gardenState().beds;
+  const ripe = beds.filter((b) => b && b.ready <= x.time).length;
   let i = x.fishValue + x.honey * 119 + x.mel * 34 + x.milk * 49 + x.cream * 94,
     e = 600 * (x.skill + 1);
   wA(
@@ -151,7 +156,28 @@ function Yo() {
       " ₺</h2><span>En iri karpuz • " +
       Iu() +
       "</span></div>" +
-      qt("Karpuz × " + x.mel, "34 ₺ / adet") +
+      He(
+        "land",
+        "Tarla pazarı · " + villageState().plots.filter((p) => p.own).length + "/3",
+        "Wheat",
+        "blue",
+      ) +
+      He(
+        "garden",
+        ripe ? "Sebze bahçesi · " + ripe + " sıra hazır" : "Sebze bahçesi · Ekim ve sulama",
+        "Sprout",
+      ) +
+      qt(
+        "Karpuz × " + x.mel,
+        "34 ₺ / adet",
+        He(
+          "slice",
+          melonSeconds() ? "Hız · " + melonSeconds() + " sn" : "Dilimle",
+          "",
+          "blue",
+          !x.mel || !!melonSeconds(),
+        ),
+      ) +
       qt("Süt × " + x.milk + " L", "49 ₺ / litre") +
       qt("Manda sütü × " + x.cream + " L", "94 ₺ / litre", He("cream", "Kaymak yap", "", "", x.cream < 2)) +
       qt("Bal × " + x.honey, "119 ₺ / kavanoz") +
@@ -181,6 +207,9 @@ function Yo() {
         .join("") +
       He("fair", "Karpuz Festivali", "Trophy", "blue"),
     (t) => {
+      if (t === "slice") return melonBook();
+      if (t === "land") return landBook();
+      if (t === "garden") return gardenBook();
       if (t === "fish") return ku();
       if (t === "fair") return e0(3);
       if (
@@ -440,6 +469,8 @@ function Ps() {
   }
 }
 function Wv() {
+  tractorPlot();
+  if (x.tool === 3) irrigateBeds();
   (x.tool === 1 &&
     b4.forEach(({ x: i }, e) => {
       ot(ze - i) < 2.36 &&
@@ -482,4 +513,183 @@ function Du(i, e) {
     ((t.dataset.tag = e[0] + e[1]),
     (t.firstElementChild.innerHTML = xr(e[0])),
     (t.lastElementChild.textContent = e[1]));
+}
+const gardenCrops = [
+  { name: "Araka", seed: 0, wait: 42, price: 11, tint: "#a5d264" },
+  { name: "Domates", seed: 18, wait: 68, price: 21, tint: "#f35733" },
+  { name: "Biber", seed: 33, wait: 96, price: 32, tint: "#f5b930" },
+];
+function gardenState() {
+  const v = villageState(),
+    raw = v.garden;
+  const day = villageDay();
+  const beds = Array.from({ length: 3 }, (_, i) => {
+    const bed = raw?.beds?.[i];
+    if (!bed || validCount(bed.crop, -1, 2) < 0 || !validTime(bed.ready) || bed.ready > x.time + 100)
+      return null;
+    return { crop: bed.crop, ready: bed.ready, wet: bed.wet === true };
+  });
+  return (v.garden = { beds, bonus: validCount(raw?.bonus, 0, day), total: validCount(raw?.total) });
+}
+function gardenStrip(beds) {
+  // An overhead view of the three beds. It stays readable on narrow screens.
+  let svg =
+    '<svg aria-hidden="true" viewBox="0 0 330 67" width="100%" style="display:block;width:100%;height:100%;position:static">';
+  for (const [i, b] of beds.entries()) {
+    const soil = b?.wet ? "#69412b" : "#a6683c";
+    svg +=
+      '<g transform="translate(' +
+      (i * 110 + 3) +
+      ' 3)"><rect width="104" height="60" rx="8" fill="' +
+      soil +
+      '" stroke="#d49854" stroke-width="4"/>';
+    for (let row = 0; row < 2; row++) {
+      svg +=
+        '<path d="M9 ' +
+        (row * 26 + 17) +
+        'h86" stroke="#3a211d" stroke-opacity=".25" stroke-width="11" stroke-linecap="round"/>';
+      if (!b) continue;
+      const crop = gardenCrops[b.crop],
+        size = 0.42 + 0.58 * wt(1 - (b.ready - x.time) / crop.wait);
+      for (let j = 0; j < 4; j++) {
+        svg +=
+          '<g transform="translate(' +
+          (16 + j * 24) +
+          " " +
+          (row * 26 + 17) +
+          ") scale(" +
+          size +
+          ')"><ellipse cy="3" rx="10" ry="6" fill="#251b1855"/><ellipse cx="-4" rx="5" ry="10" transform="rotate(-43)" fill="#75ad42"/><ellipse cx="4" rx="5" ry="10" transform="rotate(43)" fill="#387647"/>';
+        if (b.ready <= x.time)
+          svg += '<circle r="6" fill="' + crop.tint + '"/><circle cx="-2" cy="-2" r="1.6" fill="#fff6ce"/>';
+        svg += "</g>";
+      }
+    }
+    svg += "</g>";
+  }
+  return '<div style="height:clamp(48px,17vw,92px);overflow:hidden">' + svg + "</svg></div>";
+}
+function gardenBook(note = "") {
+  if (c0(0, 0) > 27 || bt || PA || VA)
+    return wA(
+      "Sebze bahçesi",
+      "<p>Bahçe çiftliğin yanında. Ekim ve hasat için çiftliğe yaya dön.</p>" +
+        He("go", "Çiftliğe git", "Sprout") +
+        He("back", "Deftere dön", "", "blue"),
+      (key) => {
+        if (key === "back") return Yo();
+        e0(0);
+        gardenBook();
+      },
+    );
+  const g = gardenState(),
+    day = villageDay(),
+    special = (day - 1) % gardenCrops.length;
+  const dry = Object.keys(x.crop).filter((i) => x.crop[i] > x.time + 22);
+  const bonus =
+    g.bonus === day
+      ? "Bugünün pazar primi alındı."
+      : gardenCrops[special].name + " için ilk teslimata 50 ₺ prim var.";
+  wA(
+    "Sebze bahçesi",
+    '<div class="v-cover"><h2>' +
+      Fo(x.money) +
+      " ₺ · " +
+      day +
+      ". gün</h2>" +
+      bonus +
+      "</div>" +
+      (note ? '<div class="v-note">' + note + "</div>" : "") +
+      gardenStrip(g.beds) +
+      g.beds
+        .map((b, i) => {
+          const name = i + 1 + ". sıra";
+          if (!b) return qt(name, "Tohum bekliyor", He("bed" + i, "Ekim yap", "Sprout"));
+          const remaining = Math.ceil(b.ready - x.time),
+            ready = remaining <= 0;
+          return qt(
+            name + " · " + gardenCrops[b.crop].name,
+            ready ? "Pazara hazır" : (b.wet ? "Sulandı" : "Kuru") + " · " + remaining + " sn",
+            He(
+              "bed" + i,
+              ready ? "Topla ve sat" : b.wet ? "Büyüyor" : "Sula",
+              "",
+              ready ? "" : "blue",
+              b.wet && !ready,
+            ),
+          );
+        })
+        .join("") +
+      He("walk", "Bahçeyi gör", "Sprout") +
+      He("resume", "Köye dön · Büyüme sürsün", "House", "blue") +
+      "<small>Menülerde süre durur. Bir kez sularsan ürün 15 saniye erken olgunlaşır ve iki kasa fazla verir. Şimdiye kadar " +
+      g.total +
+      " kasa sattın.</small>" +
+      qt(
+        "Karpuzlara su ver",
+        dry.length
+          ? "Yeniden büyüyen " + dry.length + " karpuz 22 saniyede hazır."
+          : "Sulama bekleyen karpuz yok.",
+        He("melons", "Sula", "", "blue", !dry.length),
+      ) +
+      He("back", "Çiftlik defteri", "NotebookTabs", "blue"),
+    (key) => {
+      if (key === "back") return Yo();
+      if (key === "resume") return t0();
+      if (key === "walk") return walkToBeds();
+      if (key === "melons") {
+        for (const i of dry) x.crop[i] = Math.min(x.crop[i], x.time + 22);
+        $A();
+        return gardenBook("Karpuzları suladın.");
+      }
+      const i = Number(key.slice(3)),
+        bed = g.beds[i];
+      if (!bed) {
+        return wA(
+          i + 1 + ". sıraya ek",
+          "<p>Tohum seç. Her sıradan 3 kasa, sulayınca 5 kasa ürün çıkar. Hasatta ürün doğrudan pazara gider.</p>" +
+            gardenCrops
+              .map((c, j) =>
+                qt(
+                  c.name + (j === special && day !== g.bonus ? " · Primli" : ""),
+                  c.wait + " sn · " + c.price + " ₺ / kasa",
+                  He("seed" + j, c.seed ? c.seed + " ₺" : "Ücretsiz", "Sprout", "", x.money < c.seed),
+                ),
+              )
+              .join("") +
+            He("back", "Bahçeye dön", "", "blue"),
+          (choice) => {
+            if (choice === "back") return gardenBook();
+            const crop = Number(choice.slice(4)),
+              c = gardenCrops[crop];
+            if (!c || x.money < c.seed || g.beds[i]) return gardenBook();
+            x.money -= c.seed;
+            g.beds[i] = { crop, ready: x.time + c.wait, wet: false };
+            oA(425);
+            $A();
+            gardenBook(c.name + " ektin. Şimdi sulayabilirsin.");
+          },
+        );
+      }
+      if (bed.ready > x.time) {
+        if (bed.wet) return;
+        bed.wet = true;
+        bed.ready = Math.max(x.time, bed.ready - 15);
+        oA(590);
+        $A();
+        return gardenBook("Suladın. Bu sıra 5 kasa verecek.");
+      }
+      const count = bed.wet ? 5 : 3,
+        extra = bed.crop === special && g.bonus !== day ? 50 : 0;
+      const paid = gardenCrops[bed.crop].price * count + extra;
+      if (extra) g.bonus = day;
+      g.total += count;
+      g.beds[i] = null;
+      hs(paid);
+      $A();
+      gardenBook(
+        count + " kasa sattın. " + paid + " ₺ kazandın." + (extra ? " 50 ₺ pazar primi dahil." : ""),
+      );
+    },
+  );
 }

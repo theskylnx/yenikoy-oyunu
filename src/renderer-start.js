@@ -4,6 +4,7 @@ let flatMode = forcedCanvas,
   flatContext;
 function startRenderer() {
   initCentre();
+  preparePlans();
   let view = document.getElementById("view");
   if (!flatMode) {
     try {

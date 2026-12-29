@@ -54,22 +54,20 @@ function decorateHouse({ key, points, u, v }) {
     const [bx, bz] = points[(i + 1) % n];
     return Math.hypot(bx - x, bz - z);
   });
-  const front = lengths.indexOf(Math.max(...lengths));
-  const levels =
-    centreBuildings[key]?.levels ??
-    (Math.abs(area) < 47 ? 1 : Math.abs(area) > 400 ? 2 : [2, 1, 2, 3, 2, 1, 2][key % 7]);
+  const { front, levels, rise, roof } = villagePlans[key];
   const height = levels * 3.12;
-  const root = ce(Me, u, facadeBase(key, u, v), v);
+  const root = ce(Me, u, houseBase(key, u, v), v);
   const metal = [0x4e5b5d, 0x68564a, 0x47605d, 0x444955][key % 4],
     ivory = 0xe2dac8;
   const trim = [0x9b4934, 0x2b635c, 0x536a79, 0x86583e, 0x8a4344][key % 5];
 
   if (n === 4 && key % 4 !== 1 && lengths[front] < 28) {
-    const ridge = height + Math.min(2.4, Math.min(...lengths) * 0.21 + 0.14);
-    S(root, 0xac7960, 0, ridge - 0.31, 0, 0.52, 2.22, 0.52);
-    S(root, 0x594e47, 0, ridge + 0.8, 0, 0.66, 0.105, 0.66);
-    for (const d of [-1, 1]) S(root, 0x7d6152, d * 0.21, ridge + 0.95, 0, 0.086, 0.26, 0.36);
-    S(root, 0x773f34, 0, ridge + 1.11, 0, 0.73, 0.085, 0.74);
+    const ridge = height + rise;
+    const chimney = ce(root, roof.x - u, 0, roof.z - v);
+    S(chimney, 0xac7960, 0, ridge - 0.31, 0, 0.52, 2.22, 0.52);
+    S(chimney, 0x594e47, 0, ridge + 0.8, 0, 0.66, 0.105, 0.66);
+    for (const d of [-1, 1]) S(chimney, 0x7d6152, d * 0.21, ridge + 0.95, 0, 0.086, 0.26, 0.36);
+    S(chimney, 0x773f34, 0, ridge + 1.11, 0, 0.73, 0.085, 0.74);
   }
   for (let i = 0; i < n; i++) {
     const length = lengths[i];
@@ -79,14 +77,17 @@ function decorateHouse({ key, points, u, v }) {
     const wall = ce(root, (a + c) / 2 - u, 0, (b + d) / 2 - v, Math.atan2(d - b, a - c));
     const bays = Math.max(1, Math.round(length / 3.32)),
       width = length / bays;
-    const door = (bays / 2 - Math.floor(bays / 2) - 0.5) * width;
-    // Horizon lines, sill courses and downspouts break up flat textured walls.
-    S(wall, 0x776d60, 0, 0.06, 0.035, length, 0.18, 0.09);
-    S(wall, 0x63594e, 0, height - 0.17, 0.09, length, 0.08, 0.19);
-    H(wall, 0xb5ad9f, length / 2 - 0.18, height / 2 - 0.28, 0.084, 0.048, height + 0.25, 0.048, 7);
-    for (let j = 1; j < levels; j++) S(wall, ivory, 0, j * 3.12, 0.05, length, 0.106, 0.11);
-    if (centreBuildings[key]?.edge === i) continue;
-    if (i === front && length < 30) {
+    const edge = villagePlans[key].edges[i],
+      door = -edge.offset;
+    if (edge.exposed) {
+      // Horizon lines, sill courses and downspouts break up flat textured walls.
+      S(wall, 0x776d60, 0, 0.06, 0.035, length, 0.18, 0.09);
+      S(wall, 0x63594e, 0, height - 0.17, 0.09, length, 0.08, 0.19);
+      H(wall, 0xb5ad9f, length / 2 - 0.18, height / 2 - 0.28, 0.084, 0.048, height + 0.25, 0.048, 7);
+      for (let j = 1; j < levels; j++) S(wall, ivory, 0, j * 3.12, 0.05, length, 0.106, 0.11);
+    }
+    if (centreBuildings[key]?.edge != null && front === i) continue;
+    if (edge.canopy && length < 30) {
       const canopy = ce(wall, door, 2.69, 0);
       S(canopy, trim, 0, 0, 0.51, 2.14, 0.09, 1.08, 0.13);
       S(canopy, metal, 0, -0.098, 1.045, 2.15, 0.106, 0.061);
@@ -96,7 +97,7 @@ function decorateHouse({ key, points, u, v }) {
     if (length > 29) continue;
     for (let j = 0; j < levels; j++) {
       const base = j * 3.12;
-      if (j > 0 && (i === front || (key + i) % 4 === 0) && length > 6) {
+      if (edge.balcony && j > 0 && (i === front || (key + i) % 4 === 0) && length > 6) {
         const balcony = ce(wall, door, base);
         S(balcony, ivory, 0, 0, 0.563, 3.04, 0.17, 1.19);
         S(balcony, trim, 0, -0.04, 1.16, 3.05, 0.069, 0.039);
@@ -126,7 +127,7 @@ function decorateHouse({ key, points, u, v }) {
           }
         }
       }
-      if ((key + 3 * i + 5 * j) % 6 === 1 && bays > 1) {
+      if (edge.ac && (key + 3 * i + 5 * j) % 6 === 1 && bays > 1) {
         const ac = ce(wall, length / 2 - width, base + 2.26, 0.21);
         S(ac, 0xddd8c9, 0, 0, 0, 0.83, 0.55, 0.35);
         H(ac, 0x505657, -0.097, 0, 0.178, 0.21, 0.033, 0.21, 14, Math.PI / 2);

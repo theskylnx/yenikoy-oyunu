@@ -434,3 +434,26 @@ body[data-mode="2d"] #intro {
   font-weight: 900;
   border-radius: 14px;
 }
+#biteAnimation {
+  pointer-events:none;
+  position:absolute;
+  width:clamp(122px,22vw,225px);
+  left:50%;top:62%;
+  filter:drop-shadow(0 8px 6px #42211647);
+  animation:fruitBite 1.55s ease-in-out both;
+}
+@keyframes fruitBite {
+  0%,100% {transform:translate(-50%,85%) rotate(-14deg);opacity:0}
+  18%,43%,64%,84% {transform:translate(-50%,-38%) rotate(6deg);opacity:1}
+  26%,48%,69% {transform:translate(-50%,-62%) rotate(-5deg) scale(1.14);opacity:1}
+}
+#tourRow{display:flex;align-items:center;gap:4px}
+#villageTour,#postcards button{font:inherit;font-weight:700;color:#fff9dd;border:1px solid #fff5;border-radius:22px;background:#103c3be6;padding:9px 15px;cursor:pointer}
+#villageTour{font-size:clamp(14px,2.1vh,19px)}
+#postcards{position:fixed;z-index:80;left:4%;bottom:6%;width:min(440px,92%);box-sizing:border-box;background:#0a3133e8;color:#fffae9;padding:18px;border-radius:18px;text-align:left;box-shadow:0 6px 36px #031a2044;max-height:90vh;overflow:auto}
+#postcards small{color:#ffcf71;letter-spacing:1px;white-space:pre}
+#postcards strong{display:block;font-size:clamp(20px,4vh,32px);margin-top:5px}
+#postcards p{margin:6px 0 15px;line-height:1.4}
+#postcards div{display:flex;gap:6px}
+#postcards button:nth-child(2){background:#ffc54d;color:#123533}
+#postcards button:last-child{margin-left:auto}

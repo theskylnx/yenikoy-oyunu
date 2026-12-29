@@ -16,6 +16,7 @@ function $P() {
       TA(devicePixelRatio, x.quality ? 1.6 : 1, Math.sqrt((x.quality ? 185e4 : 72e4) / (i * e))),
     ),
     ko.setSize(i, e, !1),
+    (pi.shadow.radius = 2),
     (ko.shadowMap.enabled = x.quality));
 }
 $P();
@@ -33,11 +34,17 @@ function updateScene() {
     Kt.fov = fov;
     Kt.updateProjectionMatrix();
   }
-  let i = VA ? wr(ze, Ve) : F6(ze, Ve),
-    e = PA ? 1.661 : bt ? 2.282 : VA ? 0.48 : 1.65,
+  let i = VA
+      ? Math.max(
+          wr(ze, Ve) * 0.72,
+          wr(ze - me(Ft), Ve - nt(Ft)) - 0.14,
+          wr(ze - 2 * me(Ft), Ve - 2 * nt(Ft)) - 0.32,
+        )
+      : F6(ze, Ve),
+    e = PA ? 1.661 : bt ? 2.282 : VA ? 0.62 + 0.023 * me(swimPhase * 2) : 1.65,
     t = bt ? u0 + Ti : Ft;
   (Kt.position.set(ze, i + e + 0.031 * kr * me(H4 * 2), Ve),
-    XA && (Kt.position.set(0, 28.72, Kt.aspect < 1 ? 7.37 : 4.54), (_A = Kt.aspect < 1 ? 0.126 : 0.066)),
+    XA && !tourActive && (Kt.position.set(0, 28.72, Kt.aspect < 1 ? 7.37 : 4.54), (_A = Kt.aspect < 1 ? 0.126 : 0.066)),
     bt && ((Kt.position.x += me(u0) * 0.91), (Kt.position.z += nt(u0) * 0.91)),
     N6(ze, Ve, PA, Ft, br, ii, J4, x.cleaned),
     PA &&
@@ -45,15 +52,26 @@ function updateScene() {
       (Kt.position.z += nt(Ft) * 0.391),
       (Kt.position.y += 0.01 * me(H4))),
     (Kt.rotation.order = "YXZ"),
-    Kt.rotation.set(-_A, t, PA ? -br * 0.046 : 0),
-    l9(bt, L0, i, b0, u0, -cs * 0.72),
+    Kt.rotation.set(-_A, t, PA ? -br * 0.046 : VA && kr > 0.05 ? 0.024 * me(swimPhase) : 0),
+    l9(
+      bt,
+      L0,
+      i,
+      b0,
+      u0,
+      -wt(cs + Number(!!(k0.KeyD || k0.ArrowRight)) - Number(!!(k0.KeyA || k0.ArrowLeft)), -1, 1) * 0.72,
+    ),
     KP.g.position.set(L0, It(L0, b0), b0),
     (KP.g.rotation.y = u0));
   for (let o of K5) o.g.visible = Lt(Kt.position.x - o.x, Kt.position.z - o.z) < o.r;
   for (let o = 0; o < 4; o++) {
     let n = zr[o];
     ((n.g.visible = x.animal[o].own && Lt(ze, Ve) < 110),
-      (n.head.rotation.x = 0.25 + 0.29 * me(rA * 1.59 + o)),
+      (n.head.rotation.x =
+        x.animal[o].feed && x.animal[o].ready > x.time
+          ? 0.62 + 0.12 * me(rA * 5 + o)
+          : 0.25 + 0.29 * me(rA * 1.59 + o)),
+      (n.head.rotation.z = x.animal[o].brush ? 0.09 * me(2 * rA + o) : 0),
       (n.head.rotation.y = 0.19 * nt(rA + o)));
   }
   for (let o = 0; o < os.length; o++) {
@@ -65,7 +83,9 @@ function updateScene() {
   b4.forEach(({ g: o }, n) => (o.visible = Lt(ze, Ve) < 125 && !(x.cut[n] > x.time)));
 }
 function Vv() {
+  if (tourActive) tourTick();
   if (!flatMode) updateScene();
+  farmFeedback();
   let A = x.weather === 1 ? 0.12 : x.weather === 2 ? 1.55 : 0.84 + 0.72 * me(rA * 0.052),
     r = XA ? 0 : x.weather === 3 ? 1 : x.weather === 0 ? wt((me(x.time * 0.034 - 2.43) - 0.69) * 5) : 0;
   if (
@@ -105,10 +125,17 @@ function Vv() {
   showBusStops();
   busView();
   daylight();
+  updateSky(rA);
+  drawPlots();
   streetFurniture();
   drawHouseDetail();
   drawCentre();
   drawBeachDetail();
+  drawSwimming();
+  drawBeds();
+  if (x.tool >= 2) animateTools();
+  drawHarbor(rA);
+  drawPromenade(rA);
   drawVillage(rA, ze, Ve, villagePlaces, villageState());
   (E9(ze, Ve, rA), V6(ze, Ve, rA, aA), ko.render(Me, Kt));
 }
@@ -184,6 +211,7 @@ var c0 = (i, e) => Lt(ze - i, Ve - e),
   ];
 function e0(i) {
   if (zA || (XA && i2(wi) === false)) return;
+  swimRun = null;
   (gs(), (aA = 0), (PA = w0 = !1), (br = ii = 0));
   let [e, t, A, r] = Lr[i];
   if (
@@ -204,7 +232,7 @@ function e0(i) {
               ? -0.09
               : i === 11
                 ? 0.42
-                : 0.252),
+                : 0.16),
     (ri = 100),
     (VA = bt = !1),
     (i === 0 || i === 2) && ((L0 = i ? -18 : -3.94), (b0 = i ? 11 : -4.05), (u0 = i ? 0 : -2.17)),

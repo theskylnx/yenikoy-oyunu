@@ -110,7 +110,7 @@ function readProgress(raw) {
   for (const [key, count] of [
     ["crop", os.length],
     ["cut", b4.length],
-    ["records", 5],
+    ["records", 8],
   ]) {
     for (let i = 0; i < count; i++) {
       const value = validTime(saved[key]?.[i]);

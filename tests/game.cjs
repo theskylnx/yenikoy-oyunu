@@ -309,3 +309,96 @@ for (const mode of ["2d", "3d"]) {
     }),
   );
 }
+
+test("3B bahçe ekimi ve sulama • 2B kayıt devamı", () =>
+  play({ mode: "3d" }, async ({ page, key, save, press, action }) => {
+    await page.keyboard.press("b");
+    await key("garden");
+    await key("bed0");
+    await key("seed0");
+    await key("bed0");
+    const strip = page.locator('main svg[viewBox="0 0 330 67"]');
+    const diagram = await strip.boundingBox();
+    const button = await page.locator('main [data-key="bed0"]').boundingBox();
+    assert.ok(diagram.height > 40 && diagram.y + diagram.height <= button.y);
+    assert.equal((await save()).village.garden.beds[0].wet, true);
+    await key("walk");
+    await page.locator("#action").filter({ hasText: "Bahçe" }).waitFor();
+    await page.goto(url + "?mode=2d");
+    await press("#play");
+    await action("Bahçe");
+    assert.equal((await save()).village.garden.beds[0].crop, 0);
+    await page.locator('main [data-key="bed0"]:disabled').waitFor();
+  }));
+
+test("Dokunmatik sahil • şamandıra parkuru", () =>
+  play({ mode: "2d", touch: true }, async ({ page, key, travel, save }) => {
+    await travel(4);
+    await page.tap("#action");
+    await key("swim");
+    const touch = await page.context().newCDPSession(page);
+    const pad = await page.locator("#joystick").boundingBox();
+    const x = pad.x + pad.width / 2,
+      y = pad.y + pad.height / 2;
+    await touch.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] });
+    await touch.send("Input.dispatchTouchEvent", {
+      type: "touchMove",
+      touchPoints: [{ x, y: y - pad.height * 0.49 }],
+    });
+    try {
+      await page.waitForFunction(
+        () => JSON.parse(localStorage.getItem("yenikoy_save_1"))?.village?.swimBest > 0,
+        null,
+        { timeout: 27000 },
+      );
+    } finally {
+      await touch.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    }
+    assert.equal((await save()).money, 1390);
+    await page.tap("#action");
+    await page.locator("#stamina").waitFor({ state: "hidden", timeout: 15000 });
+  }));
+
+for (const mode of ["2d", "3d"])
+  test(mode + " • dilimleme, tapu ve sulama kaydı", () =>
+    play({ mode, touch: mode === "2d" }, async ({ page, press, key, save, action }) => {
+      await press("#pack");
+      await key("slice");
+      await key("cut");
+      await key("leave");
+      assert.equal((await save()).mel, 1);
+      await press("#pack");
+      await key("slice");
+      for (let n = 0; n < 3; n++) await key("cut");
+      await key("eat");
+      await page.locator("#melonEnergy").waitFor();
+      const after = await save();
+      assert.equal(after.mel, 0);
+      assert.equal(after.best, 0);
+      assert.deepEqual(after.weights, {});
+      assert.ok(after.village.melonUntil > after.time);
+      await press("#pack");
+      await key("land");
+      await key("plot0");
+      await key("buy");
+      await key("no");
+      assert.equal((await save()).money, 1250);
+      await key("buy");
+      await key("yes");
+      await key("visit");
+      await action("Ekim");
+      await key("sow1");
+      await action("Sula");
+      await key("water");
+      const crop = (await save()).village.plots[0];
+      assert.equal(crop.wet, true);
+      assert.equal(crop.crop, 1);
+      assert.equal((await save()).money, 595);
+      await page.reload();
+      await press("#play");
+      await page.locator("#ui").waitFor();
+      await action("Tarlam");
+      assert.deepEqual((await save()).village.plots[0], crop);
+      await page.locator('main [data-key="water"]:disabled').waitFor();
+    }),
+  );

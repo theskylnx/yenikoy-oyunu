@@ -20,6 +20,10 @@ function refine(axis, from, to, step) {
   for (let value = from; value <= to; value += step) inside.push(value);
   return inside.sort((a, b) => a - b);
 }
+// Reduce colour bleeding across the harbour wall and beach at low tide.
+A = refine(A, -3480, -3140, 4);
+r = refine(r, -2380, -1860, 4);
+A = refine(A, -2340, -520, 8);
 A = refine(A, -520, 180, 5);
 r = refine(r, -380, 80, 5);
 r = refine(r, 525, 825, 5);
@@ -31,7 +35,7 @@ for (let P of r)
     i.push(l, u, P);
     let g = new x0(c < 30 ? "#e5c992" : P > 2750 ? "#97b962" : "#9dba72");
     if (
-      (c > 0 && c < 6 && g.set("#f5c47f"),
+      (c < 8 && g.lerp(new x0("#a58b6d"),wt((7-c)/6)),
       c >= 30 &&
         P < 2750 &&
         g.lerp(
@@ -56,7 +60,7 @@ for (const [, width, points] of dA.roads) {
       dx = u - x,
       dz = v - z,
       length = Math.hypot(dx, dz);
-    if (!length || x < -650 || x > 550 || z < -580 || z > 1090) continue;
+    if (!length || x < -3510 || x > 550 || z < -2400 || z > 1090) continue;
     const margin = width / 2 + 5;
     for (let row = 0; row < r.length; row++) {
       const p = r[row];

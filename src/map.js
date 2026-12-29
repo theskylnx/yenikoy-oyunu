@@ -37,6 +37,7 @@ function _i(satellite = false, page) {
   const points = [...new Set([...first, ...Lr.keys()])];
   const go = (key) => {
     if (key.startsWith("view/")) return seeCentre(+key.slice(5));
+    if (key === "land") return landBook();
     if (key === "streets") return streetDirectory();
     if (key.startsWith("stop/")) return visitPlatform(Number(key.slice(5)));
     if (key === "layer") return _i(!satellite, page);
@@ -87,6 +88,7 @@ function _i(satellite = false, page) {
           centreViews.map(([name], i) => He("view/" + i, name, "MapPin", "blue")).join("") +
           "</div>"
         : "") +
+      He("land", "Tarla pazarı", "Wheat") +
       He("streets", "Sokak rehberi", "MapPin", "blue") +
       '<h2>Köyde buluş</h2><div class="atlas-grid">' +
       residents

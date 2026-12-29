@@ -126,9 +126,12 @@ function daylight() {
   pi.color.setRGB(1, 0.965 - 0.39 * warmth, 0.91 - 0.58 * warmth);
   pi.position.set(
     ze + Math.cos(h * Math.PI) * 34,
-    Kt.position.y + 10 + Math.sin(h * Math.PI) * 33,
-    Ve + 19,
+    It(ze, Ve) + 4.8 + 10 * (1 - h) + Math.sin(h * Math.PI) * 35,
+    Ve + 18 * Math.sin(h * Math.PI) - 6,
   );
+  // Keep the shadow camera above the water when the player is on a pier.
+  pi.target.position.y = VA ? 0 : F6(ze, Ve);
+  pi.position.y += pi.target.position.y - It(ze, Ve);
   m5.intensity *= 0.86;
   Me.fog.density += 0.00029;
   d4.material.uniforms.low.value.lerp(new x0(0xffbd88), warmth * 0.66);

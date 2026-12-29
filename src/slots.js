@@ -2,6 +2,8 @@ function Vc() {
   Ze("audio").innerHTML = "<i>" + xr(x.sound ? "Volume2" : "VolumeX") + "</i>";
 }
 function resetSession() {
+  swimRun = null;
+  swimPhase = 0;
   preferredResident = -1;
   gs();
   aA = HP = yr = zA = vu = H4 = br = ii = 0;
@@ -77,13 +79,7 @@ function i2(i, e = !1) {
   ((x = { ...JSON.parse(du), ...t, ...Uu() }),
     villageState(),
     restorePosition(t?.last),
-    (_A = Number.isFinite(t?.last?.pitch)
-      ? wt(t.last.pitch, -0.93, 1.13)
-      : PA
-        ? 0.316
-        : bt
-          ? 0.161
-          : 0.252),
+    (_A = Number.isFinite(t?.last?.pitch) ? wt(t.last.pitch, -0.93, 1.13) : PA ? 0.316 : bt ? 0.161 : 0.16),
     e2(x.tool),
     (Ze("ui").hidden = !1),
     (Ze("intro").hidden = !0),
@@ -119,8 +115,10 @@ function xu() {
         );
       })
       .join("") +
+      He("backup", "Kayıt taşı · JSON", "FolderOpen", "blue") +
       "<small>Otomatik kayıt bu cihazdaki tarayıcıda tutulur. Tarayıcı verilerini silmek kayıtları da siler.</small>",
     (i) => {
+      if (i === "backup") return backupMenu(xu);
       i[0] === "r"
         ? wA(
             "Kaydı sil?",

@@ -16,15 +16,18 @@ function initCentre() {
   for (const road of dA.roads)
     if (road[0] === "Yeniköy Caddesi" && road[2][0][0] === -160.8 && road[2][1][0] === -224.1)
       road[0] = "Özgürlük Caddesi";
+  // Keep surveyed colours attached to their original building after deduplication.
+  const omitted = Object.keys(outlineFixes)
+    .filter((k) => outlineFixes[k] === null)
+    .map(Number);
+  for (const [key, record] of Object.entries(centreBuildings)) {
+    delete centreBuildings[key];
+    centreBuildings[Number(key) - omitted.filter((k) => k < Number(key)).length] = record;
+  }
+  dA.outlines = correctedOutlines(dA, outlineFixes);
   marketKey = dA.build.length + dA.outlines.length;
   // Approximate infill in the gap west of the existing pair of shops.
-  dA.outlines.push([
-    [-192.7, 705.6],
-    [-184.6, 704.6],
-    [-177.8, 713.2],
-    [-189.1, 716.4],
-    [-192.7, 705.6],
-  ]);
+  dA.outlines.push(marketOutline);
   centreBuildings[marketKey] = { levels: 2, wall: 0xd29d91, edge: 2, kind: "market" };
 }
 

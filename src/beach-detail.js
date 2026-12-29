@@ -32,6 +32,27 @@ const beachParasols = [
   return [u, Dt(u) + offset, "#" + hex];
 });
 const beachTiles = new Map();
+function beachRoad(x, z) {
+  for (const [, width, points] of dA.roads) {
+    const radius = width * 0.5 + 1.7;
+    for (let j = 1; j < points.length; j++) {
+      const [u, v] = points[j - 1],
+        [a, b] = points[j];
+      if (
+        x < Math.min(u, a) - radius ||
+        x > Math.max(u, a) + radius ||
+        z < Math.min(v, b) - radius ||
+        z > Math.max(v, b) + radius
+      )
+        continue;
+      const dx = a - u,
+        dz = b - v,
+        t = wt(((x - u) * dx + (z - v) * dz) / (dx * dx + dz * dz || 1));
+      if (Math.hypot(x - u - t * dx, z - v - t * dz) < radius) return true;
+    }
+  }
+  return false;
+}
 function beachTile(k) {
   if (beachTiles.has(k)) return beachTiles.get(k);
   const grass = [],
@@ -41,12 +62,13 @@ function beachTile(k) {
   for (let j = 0; j < 8; j++) {
     const u = k * 36 + rand() * 36,
       v = Dt(u) + 24 + rand() * 4.5;
-    if (Math.abs(u) < 3 || NP(u, v, 1)) continue;
+    if (Math.abs(u) < 3 || NP(u, v, 1.6) || di(u, v) || beachRoad(u, v)) continue;
     for (let l = 0; l < 3; l++) grass.push([u + rand() * 1.3, v + rand() * 0.95, 0.28 + rand() * 0.48]);
   }
   for (let j = 0; j < 35; j++) {
     const u = k * 36 + rand() * 36;
-    pebbles.push([u, Dt(u) + 2.3 + 0.58 * Math.sin(u * 0.82) + rand() * 0.8, 0.037 + rand() * 0.097]);
+    const v = Dt(u) + 2.3 + 0.58 * Math.sin(u * 0.82) + rand() * 0.8;
+    if (!di(u, v)) pebbles.push([u, v, 0.037 + rand() * 0.097]);
   }
   const tile = { grass, pebbles };
   beachTiles.set(k, tile);
@@ -98,11 +120,20 @@ function buildBeachTile(k, tile) {
   tile.group = At(group, false);
 }
 function drawBeachDetail() {
-  for (const [k, t] of beachTiles)
-    if (t.group) t.group.visible = Math.abs(k * 36 + 18 - ze) < 85 && Math.abs(Dt(k * 36 + 18) - Ve) < 105;
-  if (ze < -690 || ze > 410 || Math.abs(Ve - Dt(ze)) > 115) return;
+  for (const [k, t] of beachTiles) {
+    if (!t.group) continue;
+    const u = k * 36 + 18;
+    const distance = Math.hypot(u - ze, Dt(u) - Ve);
+    t.group.visible = distance < 136;
+    if (distance > 205) {
+      Me.remove(t.group);
+      for (const mesh of t.group.children) mesh.geometry.dispose();
+      beachTiles.delete(k);
+    }
+  }
+  if (ze < -2820 || ze > 410 || Math.abs(Ve - Dt(ze)) > 115) return;
   for (
-    let k = Math.max(-17, Math.floor((ze - 67) / 36));
+    let k = Math.max(-76, Math.floor((ze - 67) / 36));
     k <= Math.min(9, Math.floor((ze + 67) / 36));
     k++
   ) {
@@ -111,8 +142,8 @@ function drawBeachDetail() {
   }
 }
 function paintBeachDetail({ near, at, box, oval, path, shadow, label, time }) {
-  if (ze < -800 || ze > 550 || Math.abs(Ve - Dt(ze)) > 260) return;
-  for (let k = -17; k <= 9; k++) {
+  if (ze < -3000 || ze > 550 || Math.abs(Ve - Dt(ze)) > 260) return;
+  for (let k = -76; k <= 9; k++) {
     if (!near(k * 36 + 18, Dt(k * 36 + 18), 45)) continue;
     const { grass, pebbles } = beachTile(k);
     for (const [u, v, r] of pebbles)
