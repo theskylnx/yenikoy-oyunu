@@ -85,9 +85,11 @@ function _i(satellite = false, page) {
         : "") +
       (page === "center" || page === "home"
         ? '<h2>Merkez turu</h2><div class="grid">' +
-          centreViews.map(([name], i) => He("view/" + i, name, "MapPin", "blue")).join("") +
+          centreViews.slice(0,-2).map(([name], i) => He("view/" + i, name, "MapPin", "blue")).join("") +
           "</div>"
         : "") +
+      (page === "coast" || page === "home" ? '<div class="grid">' + centreViews.slice(-2).map(([name],i) =>
+        He("view/" + (centreViews.length - 2 + i), name, "MapPin", "blue")).join("") + "</div>" : "") +
       He("land", "Tarla pazarı", "Wheat") +
       He("streets", "Sokak rehberi", "MapPin", "blue") +
       '<h2>Köyde buluş</h2><div class="atlas-grid">' +

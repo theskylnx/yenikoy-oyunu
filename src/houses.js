@@ -22,7 +22,7 @@ function drawHouseDetail() {
     }
     houseQueue = [];
     for (const [key, [kind, ring]] of xv.entries()) {
-      if (kind === "mosque" || kind === "service" || ring.length < 4 || houseBatches.has(key)) continue;
+      if (key === 42 || key === 262 || key === 910 || kind === "mosque" || kind === "service" || ring.length < 4 || houseBatches.has(key)) continue;
       if (Math.abs(ring[0][0] - x) > 138 || Math.abs(ring[0][1] - z) > 138) continue;
       const points = ring.slice(0, -1),
         n = points.length;

@@ -1,13 +1,14 @@
-// Karaağaç facade. Keep canvas panels apart from the opaque vertex-color bake.
+// Karaağaç Cd. 8 and 4, May 2024. Proportions are visual estimates.
+// Keep canvas panels apart from the opaque vertex-color bake.
 function buildMosqueDetail(i) {
   const side = i.children.find((g) => g.children.length && Math.abs(g.rotation.y - Math.PI / 2) < 0.001);
   if (!side) return;
-  for (const part of [...side.children]) if (part.position.y > 4) side.remove(part);
+  for (const part of [...side.children]) side.remove(part);
   const panels = ce(Me, i.position.x, i.position.y, i.position.z, i.rotation.y + Math.PI / 2);
   const ivory = 0xfff6df,
-    stone = 0xa19c90,
+    stone = 0xb7b5bd,
     iron = 0x293136;
-  S(side, 0xf3e8d1, 0, 6.68, 5.034, 10.8, 5.33, 0.024);
+  S(side, 0xe6dfce, 0, 4.65, 5.034, 10.8, 9.37, 0.024);
   function sheet(w, h, draw) {
     const canvas = document.createElement("canvas");
     canvas.width = w;
@@ -55,6 +56,13 @@ function buildMosqueDetail(i) {
       }
   });
   for (const k of [-1, 0, 1]) {
+    // Rectangular lower windows have a narrow opening sash and a transom.
+    const wx = k * 3.22;
+    S(side, 0xd0c7b5, wx, 2.5, 5.086, 1.84, 2.56, 0.079);
+    S(side, 0x393b39, wx, 2.5, 5.134, 1.56, 2.30, 0.037);
+    S(side, 0x687680, wx, 3.23, 5.161, 1.49, 0.69, 0.018);
+    for (const dx of [-0.77, 0.21, 0.77]) S(side, ivory, wx + dx, 2.5, 5.183, 0.059, 2.31, 0.062);
+    for (const y of [1.37, 2.87, 3.63]) S(side, ivory, wx, y, 5.185, 1.58, 0.071, 0.062);
     place(glass, k * 3.1, 5.94, 5.095, 1.58, 2.89);
     S(side, ivory, k * 3.1, 4.49, 5.15, 1.78, 0.1, 0.31);
     place(glass, k * 0.82, 8.13, 5.112, 0.63, k ? 1.06 : 1.42);
@@ -69,17 +77,34 @@ function buildMosqueDetail(i) {
     st(side, ivory, pt(n), pt(n + 1), 0.092);
   }
   S(side, ivory, 0, 7.54, 5.114, 3.52, 0.12, 0.19);
-  S(side, ivory, 0, 4.06, 5.138, 10.85, 0.17, 0.26);
-  vA(
-    panels,
-    0,
-    4.065,
-    5.31,
-    3.76,
-    0.663,
-    ["T.C. ARNAVUTKÖY MÜFTÜLÜĞÜ", "YENİKÖY MAHALLE CAMİİ"],
-    "#175899",
-  );
+  // The blue and white plaque occupies the gap between the two right arches.
+  const plaque = sheet(840, 460, (c) => {
+    c.fillStyle = "#17468a";
+    c.fillRect(0, 0, 840, 460);
+    c.fillStyle = "#f7f4ea";
+    c.fillRect(10, 28, 820, 273);
+    c.textAlign = "center";
+    c.font = "bold 72px Arial";
+    c.fillStyle = "#153d78";
+    c.fillText("T.C.", 420, 127);
+    c.fillText("ARNAVUTKÖY MÜFTÜLÜĞÜ", 420, 232, 780);
+    c.fillStyle = "#fff9ed";
+    c.fillText("YENİKÖY MAHALLE CAMİİ", 420, 404, 790);
+  });
+  place(plaque, 1.56, 5.16, 5.164, 1.56, 0.86);
+  // Paired eave speakers and drainpipes on the street elevation.
+  for (const d of [-1, 1]) {
+    const x = d * 5.09;
+    H(side, 0xc4bda9, x, 4.83, 5.143, 0.067, 9.08);
+    for (const y of [1.08, 3.82, 6.63, 8.88]) H(side, stone, x, y, 5.143, 0.083, 0.046);
+  }
+  S(side, 0x625d54, -5.23, 4.26, 5.23, 0.11, 0.47, 0.25);
+  for (const yaw of [-1.33, -0.14]) {
+    const horn = ce(side, -5.23, 4.29, 5.31, yaw);
+    H(horn, 0xdbc491, 0, 0, 0.15, 0.066, 0.32, 0.182, 16, Math.PI / 2);
+    H(horn, 0x917d58, 0, 0, 0.315, 0.144, 0.012, 0.144, 16, Math.PI / 2);
+    H(horn, ivory, 0, 0, 0.331, 0.046, 0.04, 0.046, 12, Math.PI / 2);
+  }
   // Masonry footing and wrought iron above the street.
   S(side, stone, 0, -0.69, 6.105, 10.92, 3.15, 0.34);
   S(side, 0xd1cebf, 0, 0.928, 6.105, 10.97, 0.109, 0.42);
@@ -101,8 +126,8 @@ function buildMosqueDetail(i) {
           );
   }
   const blue = 0x286997;
-  H(side, blue, -4.57, 3.35, 5.77, 0.046, 6.82);
-  H(side, 0xd0ac54, -4.57, 6.8, 5.77, 0.079, 0.147);
+  H(side, blue, -1.1, 4.01, 5.93, 0.046, 8.1);
+  H(side, 0xd0ac54, -1.1, 8.08, 5.93, 0.079, 0.147);
   const flag = sheet(600, 400, (c) => {
     c.fillStyle = "#cc1330";
     c.fillRect(0, 0, 600, 400);
@@ -123,7 +148,12 @@ function buildMosqueDetail(i) {
     }
     c.fill();
   });
-  place(flag, -3.785, 6.12, 5.88, 1.58, 1.055).rotation.y = -0.139;
-  S(side, 0x486c73, 4.19, 3.75, 5.704, 2.44, 0.122, 1.22, 0.135);
-  for (const x of [3.085, 5.29]) H(side, iron, x, 2.28, 6.19, 0.051, 2.83);
+  place(flag, -0.315, 7.34, 6.04, 1.58, 1.055).rotation.y = -0.139;
+  // The pale awning begins beside the flagpole. Its darker neighbour is
+  // a separate structure at the uphill end of the wall.
+  S(side, 0xe3e0d8, 1.45, 3.52, 5.704, 5.06, 0.125, 1.22, 0.075);
+  S(side, 0xadaba3, 1.45, 3.375, 6.27, 5.06, 0.18, 0.091);
+  for (const x of [-0.92, 3.82]) H(side, 0xd1cbbf, x, 2.18, 6.19, 0.037, 2.51);
+  S(side, 0x434439, 4.76, 3.21, 5.704, 1.53, 0.11, 1.22, 0.115);
+  for (const x of [4.06, 5.42]) H(side, iron, x, 2.03, 6.19, 0.041, 2.25);
 }

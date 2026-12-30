@@ -22,6 +22,7 @@ const parts = [
   "scenery",
   "houses",
   "centre",
+  "school",
   "market",
   "beach-detail",
   "harbor",
@@ -36,6 +37,7 @@ const parts = [
   "plots",
   "control",
   "backup",
+  "rotation",
   "tour",
   "slots",
   "sea",
@@ -166,7 +168,7 @@ const engine = replaceSection(
   buildings,
   "/* engine:start */",
   "/* engine:end */",
-  ["locations", "world", "centre-data", "mosque", "renderer-start"]
+  ["locations", "world", "residential", "centre-data", "mosque", "renderer-start"]
     .map((p) => read("src/" + p + ".js"))
     .join("\n"),
 );

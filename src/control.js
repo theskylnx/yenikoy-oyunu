@@ -254,6 +254,7 @@ function _4() {
 // Opening a dialog on pointerdown lets a touch release click through to it.
 // Only harvesting needs immediate repeat, all other actions use a single click.
 let harvestPointer = null;
+Ze("pack").setAttribute("aria-label","Çiftlik defterini aç");
 Ze("action").onpointerdown = (event) => {
   harvestPointer = null;
   if (event.button !== 0 || zA || busRide) return;

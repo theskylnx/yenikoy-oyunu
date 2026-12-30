@@ -10,7 +10,7 @@ function bv() {
     let n = o.slice(0, -1);
     if (n.length < 3) continue;
     let { x: s, z: a } = Lv(n);
-    if (r === "mosque") continue;
+    if (r === "mosque" || A === 262 || A === 910) continue;
     const plan = villagePlans[A];
     n = plan.points;
     let l = Mt(s / 156) + "," + Mt(a / 156);
@@ -22,7 +22,7 @@ function bv() {
       f = centreBuildings[A]?.wall ?? m9[A % m9.length],
       d = n.map(([Y, F], V) => Lt(Y - n[(V + 1) % n.length][0], F - n[(V + 1) % n.length][1])),
       v = plan.front,
-      y = [16770511, 16107688, 14270394, 16775649, 13154480][A % 5];
+      y = centreBuildings[A]?.roof ?? [16770511, 16107688, 14270394, 16775649, 13154480][A % 5];
     for (let Y = 0; Y < n.length; Y++) {
       let [F, V] = n[Y],
         [Z, N] = n[(Y + 1) % n.length],
@@ -45,7 +45,9 @@ function bv() {
           else OP(h, face, f);
         }
     }
-    pitchedRoof(n, plan, D, u, h, y);
+    if (plan.wings) {
+      for (const wing of plan.wings) pitchedRoof(wing.points, wing, D, u, h, y);
+    } else pitchedRoof(n, plan, D, u, h, y);
   }
   for (let [A, r, o] of GP.values()) (R5(A, i), R5(r, e), R5(o, t));
   GP.clear();

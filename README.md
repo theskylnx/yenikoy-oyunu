@@ -83,3 +83,6 @@ Her geliştirici ayrı bir dalda çalışır. Test edilen değişiklikler Pull R
 Masaüstü için Node.js 24+, Windows tar veya Linux unzip ve curl gerekir. Proje kökünde sırasıyla `node build.cjs`, `npm ci --prefix desktop --ignore-scripts`, `node desktop/pack.cjs` çalıştırın. İlk derlemede Electron arşivleri indirilir. Hedef olarak web, win32 veya linux verilebilir. Masaüstü uygulamasını 2D açmak için `--2d` parametresini kullanın.
 
 Android için JDK 21, Android SDK Platform 35 ve Build Tools 35.0.0 gereklidir. JAVA_HOME ve ANDROID_HOME tanımlıyken `node android/build.cjs` komutu release/Yenikoy-Android.apk üretir. İlk derlemede oluşan .yenikoy-signing klasörünü güvenli ve özel bir yerde yedekleyin. Üzerine güncelleme için aynı anahtar ve artan versionCode gerekir. Anahtar ve parolası Git'e eklenmez.
+## 0.9.3 · Sokaklar ve yatay ekran
+
+[Fotoğraf kaynakları ve modelleme sınırları](SOKAKLAR-0.9.3.md). Dokunmatik ekranda Ayarlar → Yatay oyna ile yönü kilitleyebilirsin. Tarayıcı kilit sunmuyorsa cihazda otomatik döndürmeyi açıp ekranı yan çevir. Android uygulamasında Otomatik döndür ile tekrar dikey görünüme dönebilirsin.

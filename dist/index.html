@@ -544,6 +544,52 @@ body[data-mode="2d"] #intro {
 #postcards div{display:flex;gap:6px}
 #postcards button:nth-child(2){background:#ffc54d;color:#123533}
 #postcards button:last-child{margin-left:auto}
+/* Handheld landscape, including phones with a cutout and short browser viewports. */
+@media (orientation:landscape) and (max-height:560px) {
+  :root {--edge:clamp(6px,2.4dvh,12px);--circle:clamp(38px,11dvh,46px)}
+  #overlay {padding:max(5px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
+  #overlay section {width:min(640px,100%);max-width:100%;max-height:100%;min-height:0;border-radius:18px}
+  #overlay {grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr)}
+  #title {padding:4px 12px;flex-shrink:0}
+  #title h1 {font-size:19px}
+  #close {width:38px;height:38px}
+  main {min-height:0;gap:8px;overscroll-behavior:contain;padding:10px}
+  main button {min-height:40px}
+  #ui #mission {top:calc(var(--edge) + var(--circle) + 7px);min-width:0;width:min(32%,205px);padding:6px 9px;gap:5px;min-height:43px;border-radius:15px}
+  #mission i {width:27px}
+  #goal {font-size:13px;padding-right:33px}
+  #count {font-size:11px;padding-top:1px}
+  #ui #village {top:calc(var(--edge) + var(--circle) + 61px);min-height:38px;font-size:14px;padding:5px 10px}
+  #ui #visit {top:calc(var(--edge) + var(--circle) + 7px);max-width:29%;padding:6px 9px;min-height:39px}
+  #ui #joystick {width:clamp(86px,30dvh,136px);bottom:calc(var(--edge) + 4px);left:calc(var(--edge) + 1.4vw)}
+  #actions {right:calc(var(--edge) + 1vw);bottom:calc(var(--edge) + 6px);gap:1.5vw}
+  #ui #action {width:clamp(72px,min(24dvh,14vw),105px);font-size:14px}
+  #ui #alt {width:clamp(55px,min(18dvh,11vw),74px);font-size:12px}
+  #pack {left:46%;gap:4px;padding-right:10px;font-size:14px}
+  #ui:not(.on-bus) #rideInfo {left:46%;max-width:40%;bottom:calc(var(--edge) + var(--circle) + 13px);white-space:normal;font-size:12px;padding:5px 10px}
+  #stamina {top:calc(var(--edge) + var(--circle) + 10px);max-width:31%;font-size:12px;padding:6px 9px}
+  #stamina:not([hidden]) ~ #float {top:42%}
+  #ui:has(#stamina:not([hidden])) #toast {top:auto;bottom:28%}
+  #postcards {bottom:max(10px,env(safe-area-inset-bottom));left:max(12px,env(safe-area-inset-left));font-size:14px;padding:12px;max-width:min(410px,68vw)}
+  #postcards p {margin:3px 0 8px}
+  #postcards,#postcards * {touch-action:pan-y}
+  .start {bottom:max(8px,env(safe-area-inset-bottom))}
+}
+@media (orientation:landscape) and (max-height:320px), (orientation:landscape) and (max-width:590px) {
+  #day,#clock b,#mission i,#village span,#pack b,#pack i:not(:first-child),#pack span {display:none}
+  #ui #pack {left:43%;padding:0 9px}
+  #pack i:first-child {margin:0;width:33px}
+  #ui #mission {grid-template-columns:0 1fr auto;gap:0;width:32%}
+  #ui #village {top:calc(var(--edge) + var(--circle) + 57px)}
+  #ui #joystick {width:min(28dvh,93px)}
+  #ui #visit span {font-size:11px}
+  #ui #action {width:70px;font-size:13px}
+  #ui #alt {width:55px}
+  #ui #toast {max-width:32%;font-size:11px}
+  #ui:not(.on-bus) #rideInfo {left:44%;max-width:36%}
+  #rendererHint:not(:empty) {top:4px;bottom:auto;left:4px;right:auto;max-width:25%;font-size:10px}
+  .logo {width:min(66dvh,48vw)}
+}
 /* /village:css */
 </style></head>
 <body>
@@ -4414,7 +4460,7 @@ wpos=position;wn=normal;`),r.fragmentShader=`varying vec3 wpos;varying vec3 wn;u
 `+r.fragmentShader.replace("#include <color_fragment>",`#include <color_fragment>
  vec2 st=abs(wn.y)>.53?wpos.xz:(abs(wn.x)>abs(wn.z)?wpos.zy:wpos.xy);
  vec3 texel=texture2D(surfaceMap,st*${A.toFixed(3)}).rgb;
- diffuseColor.rgb*=clamp(texel*${t.toFixed(3)},.17,1.37);`)},i.customProgramCacheKey=()=>e+t+A,i}function At(i,e=!0){let t=[],A=[],r=[],o=[],n=new Pt,s=new p4,a=new $e;if(i.updateWorldMatrix(!0,!0),a.copy(i.matrixWorld).invert(),i.traverse(P=>{if(!P.isMesh)return;let l=P.geometry.attributes,c=P.geometry.index,u=new $e().multiplyMatrices(a,P.matrixWorld),h=t.length/3;n.getNormalMatrix(u);for(let g=0;g<l.position.count;g++){s.fromBufferAttribute(l.position,g).applyMatrix4(u),t.push(s.x,s.y,s.z),s.fromBufferAttribute(l.normal,g).applyNormalMatrix(n),A.push(s.x,s.y,s.z);let p=P.material.color;l.color?r.push(l.color.getX(g),l.color.getY(g),l.color.getZ(g)):r.push(p.r,p.g,p.b)}for(let g=0;g<(c?c.count:l.position.count);g++)o.push(h+(c?c.getX(g):g))}),i.clear(),t.length){let P=new lt;for(let[c,u]of[["position",t],["normal",A],["color",r]])P.setAttribute(c,new we(u,3));P.setIndex(o);let l=new kt(P,Dv);l.castShadow=e,l.receiveShadow=!0,i.add(l)}return i}function vA(i,e,t,A,r,o,n,s="#146392",a=0){let P=ce(i,e,t,A,a),l=document.createElement("canvas");l.width=1024,l.height=Math.round(1024*o/r);let c=l.getContext("2d");c.fillStyle=s,c.fillRect(0,0,l.width,l.height),c.strokeStyle="#fff7da",c.lineWidth=6,c.strokeRect(12,12,1e3,l.height-24),c.textAlign="center",c.textBaseline="middle",c.fillStyle="white",n.forEach((g,p)=>{c.font="900 "+TA((l.height-24)/n.length*.78,1650/g.length)+"px sans-serif",c.fillText(g,512,12+(p+.53)*(l.height-24)/n.length,950)});let u=new mn(l);u.colorSpace=hA;let h=new kt(new q0(r,o),new m0({map:u,side:SA}));return P.add(h),P}function Dt(i){let e=wt(i+4e3,0,8e3);return LA(Q4[Mt(e)],Q4[Mt(e)+1],e-Mt(e))}function It(i,e){let t=e-Dt(i);if(t<0)return sA(-14,t*.17);let A=wt(120+i/25,0,259.99),r=wt(80+e/25,0,219.99),o=Mt(A),n=Mt(r),s=dA.el[n],a=dA.el[n+1],P=sA(3,LA(LA(s[o],s[o+1],A-o),LA(a[o],a[o+1],A-o),r-n));return P=LA(t*.067,P,wt((t-29)/55)),i<-3180&&e<-1850&&(P=TA(P,1.8)),i<-2030&&(P=LA(P,TA(3.58,t*.065),wt((-i-2030)/200)*wt((138-t)/29))),P=LA(P,27,wt(1-sA(ot(i)-46,-e-19,e-50,0)/95)),P=LA(P,dA.el[114][98],wt(1-sA(ot(i+549)-36,ot(e-849)-38,0)/24)),LA(P,91,wt((e-2390)/390))}function dv(){
+ diffuseColor.rgb*=clamp(texel*${t.toFixed(3)},.17,1.37);`)},i.customProgramCacheKey=()=>e+t+A,i}function At(i,e=!0){let t=[],A=[],r=[],o=[],n=new Pt,s=new p4,a=new $e;if(i.updateWorldMatrix(!0,!0),a.copy(i.matrixWorld).invert(),i.traverse(P=>{if(!P.isMesh)return;let l=P.geometry.attributes,c=P.geometry.index,u=new $e().multiplyMatrices(a,P.matrixWorld),h=t.length/3;n.getNormalMatrix(u);for(let g=0;g<l.position.count;g++){s.fromBufferAttribute(l.position,g).applyMatrix4(u),t.push(s.x,s.y,s.z),s.fromBufferAttribute(l.normal,g).applyNormalMatrix(n),A.push(s.x,s.y,s.z);let p=P.material.color;l.color?r.push(l.color.getX(g),l.color.getY(g),l.color.getZ(g)):r.push(p.r,p.g,p.b)}for(let g=0;g<(c?c.count:l.position.count);g++)o.push(h+(c?c.getX(g):g))}),i.clear(),t.length){let P=new lt;for(let[c,u]of[["position",t],["normal",A],["color",r]])P.setAttribute(c,new we(u,3));P.setIndex(o);let l=new kt(P,Dv);l.castShadow=e,l.receiveShadow=!0,i.add(l)}return i}function vA(i,e,t,A,r,o,n,s="#146392",a=0){let P=ce(i,e,t,A,a),l=document.createElement("canvas");l.width=1024,l.height=Math.round(1024*o/r);let c=l.getContext("2d");c.fillStyle=s,c.fillRect(0,0,l.width,l.height),c.strokeStyle="#fff7da",c.lineWidth=6,c.strokeRect(12,12,1e3,l.height-24),c.textAlign="center",c.textBaseline="middle",c.fillStyle="white",n.forEach((g,p)=>{c.font="900 "+TA((l.height-24)/n.length*.78,1650/g.length)+"px sans-serif",c.fillText(g,512,12+(p+.53)*(l.height-24)/n.length,950)});let u=new mn(l);u.colorSpace=hA;let h=new kt(new q0(r,o),new m0({map:u,side:SA}));return P.add(h),P}function Dt(i){let e=wt(i+4e3,0,8e3);return LA(Q4[Mt(e)],Q4[Mt(e)+1],e-Mt(e))}function It(i,e){let t=e-Dt(i);if(t<0)return sA(-14,t*.17);let A=wt(120+i/25,0,259.99),r=wt(80+e/25,0,219.99),o=Mt(A),n=Mt(r),s=dA.el[n],a=dA.el[n+1],P=sA(3,LA(LA(s[o],s[o+1],A-o),LA(a[o],a[o+1],A-o),r-n));return P=LA(t*.067,P,wt((t-29)/55)),i<-3180&&e<-1850&&(P=TA(P,1.8)),i<-2030&&(P=LA(P,TA(3.58,t*.065),wt((-i-2030)/200)*wt((138-t)/29))),P=LA(P,93.65,wt(1-sA(ot(i+245)-27,ot(e-575)-22,0)/8)),P=LA(P,27,wt(1-sA(ot(i)-46,-e-19,e-50,0)/95)),P=LA(P,dA.el[114][98],wt(1-sA(ot(i+549)-36,ot(e-849)-38,0)/24)),LA(P,91,wt((e-2390)/390))}function dv(){
 /* terrain:start */
 let i = [],
   e = [],
@@ -4860,7 +4906,17 @@ function preparePlans() {
         : area >= 145 && score < 14 && roof.z > 400 && roof.z < 900
           ? 3
           : 2);
-    return { levels, front, roof, entry, edges, points, area, rise: Math.min(2.4, roof.b * 0.42 + 0.14) };
+    const roofTint = record?.roof == null ? null : "#" + record.roof.toString(16).padStart(6, "0");
+    // Two adjoining roof ridges share one footprint. Keep the street perimeter
+    // and collision index unchanged. The eaves meet at the two inset corners.
+    const wings = record?.twinRoof && ring.length === 9
+      ? [ring.slice(0,5),ring.slice(4,9)].map(points => {
+          const outline = [...points, points[0]];
+          const frame = roofFrame(outline);
+          return { points, outline, roof:frame, rise:Math.min(2.4,frame.b*.42+.14) };
+        })
+      : null;
+    return { levels, wings, roofTint, front, roof, entry, edges, points, area, rise: Math.min(2.4, roof.b * 0.42 + 0.14) };
   });
   planOpenings(villagePlans);
 }
@@ -4942,7 +4998,7 @@ function bv() {
     let n = o.slice(0, -1);
     if (n.length < 3) continue;
     let { x: s, z: a } = Lv(n);
-    if (r === "mosque") continue;
+    if (r === "mosque" || A === 262 || A === 910) continue;
     const plan = villagePlans[A];
     n = plan.points;
     let l = Mt(s / 156) + "," + Mt(a / 156);
@@ -4954,7 +5010,7 @@ function bv() {
       f = centreBuildings[A]?.wall ?? m9[A % m9.length],
       d = n.map(([Y, F], V) => Lt(Y - n[(V + 1) % n.length][0], F - n[(V + 1) % n.length][1])),
       v = plan.front,
-      y = [16770511, 16107688, 14270394, 16775649, 13154480][A % 5];
+      y = centreBuildings[A]?.roof ?? [16770511, 16107688, 14270394, 16775649, 13154480][A % 5];
     for (let Y = 0; Y < n.length; Y++) {
       let [F, V] = n[Y],
         [Z, N] = n[(Y + 1) % n.length],
@@ -4977,7 +5033,9 @@ function bv() {
           else OP(h, face, f);
         }
     }
-    pitchedRoof(n, plan, D, u, h, y);
+    if (plan.wings) {
+      for (const wing of plan.wings) pitchedRoof(wing.points, wing, D, u, h, y);
+    } else pitchedRoof(n, plan, D, u, h, y);
   }
   for (let [A, r, o] of GP.values()) (R5(A, i), R5(r, e), R5(o, t));
   GP.clear();
@@ -5129,15 +5187,51 @@ function initFlatWorld() {
   });
 }
 
+// Ham bina numaraları (build + outlines, düzeltmelerden önce).
+// Mayıs 2024 Street View, 8 Karaağaç Cd. ve 4 Karaağaç Cd.
+// https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.318446,28.7231107&heading=181
+// https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.3182895,28.7230167&heading=340
+// Renkler görsel tahmindir. Eğimli yolda görünen katlar esas alındı.
+const observedHomes = {
+  // Uydu, Yeniköy Cd. güneyi. Harita etiketinde Cabir Ali yerine
+  // Atatürk Cd. görünüyor. Yol tarifinden çok kavşak geometrisi esas alındı.
+  // https://www.google.com/maps/@?api=1&map_action=map&center=41.31775,28.7234&zoom=19&basemap=satellite
+  // Görüntü çekim tarihi belirtilmemiş. Yalnız çatı tonu gözlenebiliyor.
+  // Batı sırası, açık gri – kiremit – koyu gri.
+  85: { roof: 0x877e79 },
+  86: { roof: 0xaf7962 },
+  73: { roof: 0x676d74 },
+  // Doğu sırasındaki L biçimli örtü, ardından koyu kırmızı çatı.
+  71: { roof: 0xb6785c },
+  72: { roof: 0x934e4b },
+  // Arslan Sokak başlangıcında, Yeniköy Caddesi'nin güneyinde
+  // yan yana uzanan kahve tonlu ve açık kiremit renkli iki çatı.
+  65: { roof: 0x936855 },
+  684: { roof: 0xb6795f },
+  // Cami karşısı, ağaç arkasındaki eski sıva ve kırmızı kiremitli çatı.
+  // Kuzey kanatta iki pencere sırası görülüyor. Güney kanat da aynı harita
+  // poligonuna dahil olduğu için tüm yapının kat sayısına güven orta.
+  397: { twinRoof: true, levels: 2, wall: 0xb3a487, roof: 0xa35136 },
+  // Karaağaç ile Yeniköy Caddesi'nin birleşimindeki pembe-bej köşe.
+  // Mevcut üç kat tahmini korunuyor. Uyduda kahverengi çatıyla koyu bir
+  // bölüm yan yana görünüyor. Tek çatı renginde güven orta.
+  613: { levels: 3, wall: 0xd4ac94, roof: 0x8b6258 },
+};
+
 // Indices refer to the ordered build + outlines arrays of the embedded map.
 // Storey counts and finishes are visual estimates from the May 2024 street survey.
 const centreBuildings = {
+  42: { wall: 0xf3e7ca, roof: 0x8d6263 },
   52: { levels: 2, wall: 0xdab58d, edge: 2, kind: "shop" },
-  53: { levels: 3, wall: 0xc5b49c, edge: 2, kind: "brick" },
+  // Ece Sokak separates the low shop row from the partly unfinished block.
+  53: { levels: 2, wall: 0xcd9f72, edge: 2, kind: "ece" },
+  454: { levels: 3, wall: 0xc5b49c, edge: 1, kind: "brick" },
   56: { levels: 3, wall: 0xbbb39f, edge: 0, kind: "corner" },
   74: { levels: 1, wall: 0xc9bb9d },
-  397: { levels: 3, wall: 0xc5c1b5 },
-  613: { levels: 3, wall: 0xd4ac94 },
+  ...observedHomes,
+  84: { levels: 3, wall: 0xcecdc8, edge: 2, kind: "grocer", label:"Seç Market", roof:0x86827c },
+  58: { levels: 3, wall: 0xaaa8a6, edge: 2, kind: "grey", label:"Yeniköy Cd." },
+  396: { levels: 3, wall: 0xddd3ba, edge: 0, kind: "selvi", label:"Selvi Sk." },
 };
 let marketKey;
 function initCentre() {
@@ -5159,7 +5253,7 @@ function initCentre() {
   marketKey = dA.build.length + dA.outlines.length;
   // Approximate infill in the gap west of the existing pair of shops.
   dA.outlines.push(marketOutline);
-  centreBuildings[marketKey] = { levels: 2, wall: 0xd29d91, edge: 2, kind: "market" };
+  centreBuildings[marketKey] = { levels: 2, wall: 0xb58c81, edge: 2, kind: "market" };
 }
 
 // On a slope the street entrance is a better datum than the roof centroid.
@@ -5176,16 +5270,17 @@ function facadeBase(key, u, v) {
   return y + (record.kind === "corner" ? 0.18 : 0.28);
 }
 
-// Karaağaç facade. Keep canvas panels apart from the opaque vertex-color bake.
+// Karaağaç Cd. 8 and 4, May 2024. Proportions are visual estimates.
+// Keep canvas panels apart from the opaque vertex-color bake.
 function buildMosqueDetail(i) {
   const side = i.children.find((g) => g.children.length && Math.abs(g.rotation.y - Math.PI / 2) < 0.001);
   if (!side) return;
-  for (const part of [...side.children]) if (part.position.y > 4) side.remove(part);
+  for (const part of [...side.children]) side.remove(part);
   const panels = ce(Me, i.position.x, i.position.y, i.position.z, i.rotation.y + Math.PI / 2);
   const ivory = 0xfff6df,
-    stone = 0xa19c90,
+    stone = 0xb7b5bd,
     iron = 0x293136;
-  S(side, 0xf3e8d1, 0, 6.68, 5.034, 10.8, 5.33, 0.024);
+  S(side, 0xe6dfce, 0, 4.65, 5.034, 10.8, 9.37, 0.024);
   function sheet(w, h, draw) {
     const canvas = document.createElement("canvas");
     canvas.width = w;
@@ -5233,6 +5328,13 @@ function buildMosqueDetail(i) {
       }
   });
   for (const k of [-1, 0, 1]) {
+    // Rectangular lower windows have a narrow opening sash and a transom.
+    const wx = k * 3.22;
+    S(side, 0xd0c7b5, wx, 2.5, 5.086, 1.84, 2.56, 0.079);
+    S(side, 0x393b39, wx, 2.5, 5.134, 1.56, 2.30, 0.037);
+    S(side, 0x687680, wx, 3.23, 5.161, 1.49, 0.69, 0.018);
+    for (const dx of [-0.77, 0.21, 0.77]) S(side, ivory, wx + dx, 2.5, 5.183, 0.059, 2.31, 0.062);
+    for (const y of [1.37, 2.87, 3.63]) S(side, ivory, wx, y, 5.185, 1.58, 0.071, 0.062);
     place(glass, k * 3.1, 5.94, 5.095, 1.58, 2.89);
     S(side, ivory, k * 3.1, 4.49, 5.15, 1.78, 0.1, 0.31);
     place(glass, k * 0.82, 8.13, 5.112, 0.63, k ? 1.06 : 1.42);
@@ -5247,17 +5349,34 @@ function buildMosqueDetail(i) {
     st(side, ivory, pt(n), pt(n + 1), 0.092);
   }
   S(side, ivory, 0, 7.54, 5.114, 3.52, 0.12, 0.19);
-  S(side, ivory, 0, 4.06, 5.138, 10.85, 0.17, 0.26);
-  vA(
-    panels,
-    0,
-    4.065,
-    5.31,
-    3.76,
-    0.663,
-    ["T.C. ARNAVUTKÖY MÜFTÜLÜĞÜ", "YENİKÖY MAHALLE CAMİİ"],
-    "#175899",
-  );
+  // The blue and white plaque occupies the gap between the two right arches.
+  const plaque = sheet(840, 460, (c) => {
+    c.fillStyle = "#17468a";
+    c.fillRect(0, 0, 840, 460);
+    c.fillStyle = "#f7f4ea";
+    c.fillRect(10, 28, 820, 273);
+    c.textAlign = "center";
+    c.font = "bold 72px Arial";
+    c.fillStyle = "#153d78";
+    c.fillText("T.C.", 420, 127);
+    c.fillText("ARNAVUTKÖY MÜFTÜLÜĞÜ", 420, 232, 780);
+    c.fillStyle = "#fff9ed";
+    c.fillText("YENİKÖY MAHALLE CAMİİ", 420, 404, 790);
+  });
+  place(plaque, 1.56, 5.16, 5.164, 1.56, 0.86);
+  // Paired eave speakers and drainpipes on the street elevation.
+  for (const d of [-1, 1]) {
+    const x = d * 5.09;
+    H(side, 0xc4bda9, x, 4.83, 5.143, 0.067, 9.08);
+    for (const y of [1.08, 3.82, 6.63, 8.88]) H(side, stone, x, y, 5.143, 0.083, 0.046);
+  }
+  S(side, 0x625d54, -5.23, 4.26, 5.23, 0.11, 0.47, 0.25);
+  for (const yaw of [-1.33, -0.14]) {
+    const horn = ce(side, -5.23, 4.29, 5.31, yaw);
+    H(horn, 0xdbc491, 0, 0, 0.15, 0.066, 0.32, 0.182, 16, Math.PI / 2);
+    H(horn, 0x917d58, 0, 0, 0.315, 0.144, 0.012, 0.144, 16, Math.PI / 2);
+    H(horn, ivory, 0, 0, 0.331, 0.046, 0.04, 0.046, 12, Math.PI / 2);
+  }
   // Masonry footing and wrought iron above the street.
   S(side, stone, 0, -0.69, 6.105, 10.92, 3.15, 0.34);
   S(side, 0xd1cebf, 0, 0.928, 6.105, 10.97, 0.109, 0.42);
@@ -5279,8 +5398,8 @@ function buildMosqueDetail(i) {
           );
   }
   const blue = 0x286997;
-  H(side, blue, -4.57, 3.35, 5.77, 0.046, 6.82);
-  H(side, 0xd0ac54, -4.57, 6.8, 5.77, 0.079, 0.147);
+  H(side, blue, -1.1, 4.01, 5.93, 0.046, 8.1);
+  H(side, 0xd0ac54, -1.1, 8.08, 5.93, 0.079, 0.147);
   const flag = sheet(600, 400, (c) => {
     c.fillStyle = "#cc1330";
     c.fillRect(0, 0, 600, 400);
@@ -5301,9 +5420,14 @@ function buildMosqueDetail(i) {
     }
     c.fill();
   });
-  place(flag, -3.785, 6.12, 5.88, 1.58, 1.055).rotation.y = -0.139;
-  S(side, 0x486c73, 4.19, 3.75, 5.704, 2.44, 0.122, 1.22, 0.135);
-  for (const x of [3.085, 5.29]) H(side, iron, x, 2.28, 6.19, 0.051, 2.83);
+  place(flag, -0.315, 7.34, 6.04, 1.58, 1.055).rotation.y = -0.139;
+  // The pale awning begins beside the flagpole. Its darker neighbour is
+  // a separate structure at the uphill end of the wall.
+  S(side, 0xe3e0d8, 1.45, 3.52, 5.704, 5.06, 0.125, 1.22, 0.075);
+  S(side, 0xadaba3, 1.45, 3.375, 6.27, 5.06, 0.18, 0.091);
+  for (const x of [-0.92, 3.82]) H(side, 0xd1cbbf, x, 2.18, 6.19, 0.037, 2.51);
+  S(side, 0x434439, 4.76, 3.21, 5.704, 1.53, 0.11, 1.22, 0.115);
+  for (const x of [4.06, 5.42]) H(side, iron, x, 2.03, 6.19, 0.041, 2.25);
 }
 
 // Explicit Canvas mode never requests a WebGL context or builds a 3D scene.
@@ -6179,7 +6303,15 @@ function drawCanvasGame(c, w, h) {
         for (const [x, z] of p) line.lineTo(x, z);
         return { ...bounds(p, size), line, paved: !!name && size >= 4 };
       }),
-      homes: xv.map(([, p], i) => ({ ...bounds(p), plan: villagePlans[i], kind: xv[i][0] })),
+      homes: xv.flatMap(([kind,p], i) => {
+        if (i === 262 || i === 910) return [];
+        const plan = villagePlans[i];
+        if (!plan.wings) return [{...bounds(p), plan, kind}];
+        return plan.wings.map((wing, j) => ({
+          ...bounds(wing.outline), kind,
+          plan: {...plan, roof:wing.roof, entryBay:j ? -1 : plan.entryBay},
+        }));
+      }),
       piers: [...dA.jetties, dA.quay].map((p) => bounds(p)),
     };
   }
@@ -6343,7 +6475,8 @@ function drawCanvasGame(c, w, h) {
     }
   paintRiprap({ near, oval, time });
   paintHarbor({ c, near, at, box, oval, path, shadow, label, time });
-  paintPromenade({ near, at, box, oval, shadow });
+  paintPromenade({ near, at, box, oval, shadow, path, label });
+  paintSchool(c,near,at);
   if (ze < -1900 && Ve < -800) {
     path(Ei, "#207db4", 2.5);
     path(Ei, paper, 0.113);
@@ -6377,7 +6510,7 @@ function drawCanvasGame(c, w, h) {
   for (const house of houses) {
     const { x: u, z: v, angle, a, b } = house.plan.roof;
     const variant = Math.abs(Math.floor(u * 17 + v * 23));
-    const tint = ["#bd6043", "#ae5034", "#bc6c4d", "#a35340", "#c6754b", "#a84c37", "#a56147", "#946152"][
+    const tint = house.plan.roofTint || ["#bd6043", "#ae5034", "#bc6c4d", "#a35340", "#c6754b", "#a84c37", "#a56147", "#946152"][
       variant % 8
     ];
     path(house.p, "#493b32", 0.34);
@@ -6854,7 +6987,7 @@ function $P() {
     (ko.shadowMap.enabled = x.quality));
 }
 $P();
-addEventListener("resize", $P);
+// Viewport changes are handled by rotation.js.
 function e2(i) {
   x.tool = i;
   if (flatMode) return;
@@ -6964,6 +7097,7 @@ function Vv() {
   streetFurniture();
   drawHouseDetail();
   drawCentre();
+  drawSchool();
   drawBeachDetail();
   drawSwimming();
   drawBeds();
@@ -9022,7 +9156,7 @@ function drawHouseDetail() {
     }
     houseQueue = [];
     for (const [key, [kind, ring]] of xv.entries()) {
-      if (kind === "mosque" || kind === "service" || ring.length < 4 || houseBatches.has(key)) continue;
+      if (key === 42 || key === 262 || key === 910 || kind === "mosque" || kind === "service" || ring.length < 4 || houseBatches.has(key)) continue;
       if (Math.abs(ring[0][0] - x) > 138 || Math.abs(ring[0][1] - z) > 138) continue;
       const points = ring.slice(0, -1),
         n = points.length;
@@ -9165,6 +9299,13 @@ const centreViews = [
   ["Dükkânlar", -161, 712, -170, 707, 3.4],
   ["Cami avlusu", -126.5, 673.2, -133.5, 674.6, 4.1],
   ["Karaağaç Cd.", -129.1, 668.9, -120, 677, 4.1],
+  ["Okul bahçesi", -251, 585, -245.8, 568.95, 4],
+  ["Ece Sokak", -152.4, 698.03, -164.35, 703.65, 3.3],
+  ["Özgürlük Cd.", -143.34, 691.36, -154.15, 686.15, 4.5],
+  ["Atatürk Cd.", -140.96, 738.4, -147.2, 734.9, 3.39],
+  ["Yeniköy Cd.", -89.5, 736.4, -92, 728, 3.6],
+  ["Selvi Sk.", -257.63, -236.56, -275.4, -222.9, 4],
+  ["Sahil Büfe", -246, -239, -250.1, -246.6, 2.05],
 ];
 function seeCentre(i) {
   if (zA || (XA && i2(wi) === false)) return;
@@ -9188,34 +9329,95 @@ function seeCentre(i) {
   oA();
   Yt(title);
 }
+// Street-facing finishes only. Approximate dimensions from the May 2024
+// panoramas at Özgürlük Cd. 19, Ece Sokak and the junction by the mosque.
+function centreGlazing(g, x, y, w, h, panes, dark = false, depth = 0.23) {
+  const frame = dark ? 0x555451 : 0xeee9db;
+  S(g, frame, x, y, depth, w, h, 0.075);
+  const span = (w - 0.09) / panes;
+  for (let k = 0; k < panes; k++) {
+    const u = x - w / 2 + 0.045 + (k + 0.5) * span;
+    S(g, dark ? 0x384248 : [0x819398,0xa4acad,0x65767a][k%3],
+      u, y, depth + 0.05, span - 0.045, h - 0.12, 0.034);
+    S(g, dark ? 0x526064 : 0xb4c0bf,
+      u, y + h * 0.35, depth + 0.074, span - 0.045, h * 0.17, 0.017);
+  }
+  S(g, 0xc6beb0, x, y - h/2, depth + 0.046, w + 0.12, 0.07, 0.22);
+}
+function centreShopUpper(f) {
+  const g = ce(f.root), w = f.width, market = f.kind === "market";
+  S(g, f.wall, 0, 4.67, 0.11, w - 0.03, 3.08, 0.23);
+  const bays = market ? 4 : 3;
+  for (let j = 0; j < bays; j++)
+    centreGlazing(g, w * ((j + 0.5) / bays - 0.5), 4.75, Math.min(1.85,w / bays * 0.64), 1.53, 3);
+  S(g, 0xe5decd, 0, 6.17, 0.29, w, 0.115, 0.38);
+  H(g, 0xbfa892, market ? -0.069 * w : w/2 - 0.14, 4.65, 0.298, 0.053, 3.12);
+  if (market) {
+    const edge = -w / 2 + 0.47;
+    H(g, 0x888273, edge, 1.62, 0.61, 0.038, 3.4);
+    const dish = ce(g, edge, 3.06, 0.69, -0.27);
+    H(dish, 0xd1c9b6, 0, 0, 0, 0.43, 0.078, 0.4, 18).rotation.x = 1.32;
+    S(g, 0xada593, edge + 1.06, 2.85, 0.41, 2.05, 0.042, 0.05);
+  }
+  At(g,false);
+}
 function drawCentre() {
   for (const f of centreFronts) {
     const near = c0(f.x, f.z) < 120;
     if (near && !f.root) {
-      if (f.kind === "market" || f.kind === "shop") f.root = buildMarket(f);
+      if (f.label) f.root=streetElevation(f);
+      else if (f.kind === "market" || f.kind === "shop") {
+        f.root = buildMarket(f);
+        centreShopUpper(f);
+      }
       else {
         const g = ce(Me, f.x, f.base, f.z, f.yaw);
         f.root = g;
         if (f.kind === "brick") {
-          // Upper brick infill and a ground-floor roller shutter.
-          S(g, 0x595755, 0, 1.21, 0.08, 4.12, 3.02, 0.19);
-          for (let i = 0; i < 27; i++) S(g, 0x999795, 0, 0.055 + i * 0.094, 0.186, 3.9, 0.085, 0.04);
-          for (let j = 0; j < 11; j++)
-            for (let k = 0; k < 12; k++) {
-              const u = -5.35 + k * 0.406 + (j % 2) * 0.203,
-                y = 6.38 + j * 0.234;
-              if (y > 6.84 && y < 8.83 && Math.abs(u + 4.47) < 1.02) continue;
-              S(
-                g,
-                [0xb06345, 0xbb7150, 0xb86c4c, 0xb66348][(j + k * 3) % 4],
-                u,
-                y,
-                0.025,
-                0.386,
-                0.214,
-                0.066,
-              );
+          const w = f.width;
+          S(g, 0xbdb19a, 0, 5.95, 0.125, w, 6.72, 0.26);
+          S(g, 0x948877, 0, 1.19, 0.047, w, 3, 0.11);
+          // From left to right: glass entry, double doors, masonry and shutter.
+          centreGlazing(g, -0.363*w, 1.31, w*0.19, 2.6, 3, true, 0.14);
+          for (const d of [-1,1]) {
+            S(g, 0x473e3a, -0.155*w + d*0.057*w, 1.27, 0.13, w*0.112, 2.73, 0.1);
+            S(g, 0xb4a997, -0.155*w + d*0.07, 1.24, 0.2, 0.036, 0.33, 0.04);
+          }
+          const shutter = w*0.359;
+          S(g, 0x595755, shutter, 1.28, 0.12, w*0.24, 2.8, 0.12);
+          for (let i=0;i<28;i++) S(g,0x999795,shutter,0.04+i*0.094,0.2,w*0.225,0.085,0.04);
+          S(g, 0x948877, 0, 2.84, 0.28, w, 0.29, 0.68);
+          for (let j=0;j<5;j++) S(g,0x898071,w*(j/4-0.5)*0.935,2.64,0.33,0.15,0.35,0.59);
+          for (let j=0;j<12;j++) {
+            for (let k=0;k<15;k++) {
+              const unit = w / 31, u = -w / 2 + (0.55 + k + 0.37*(j%2))*unit;
+              S(g, [0xb06345,0xbb7150,0xb86c4c,0xb66348][(j+k*3)%4],
+                u,6.42+j*0.231,0.275,unit-0.018,0.212,0.034);
             }
+          }
+          for (const d of [-1,1]) {
+            centreGlazing(g,d*w*0.354,4.64,w*0.241,1.94,6,true,0.32);
+            centreGlazing(g,d*w*0.122,4.64,1.46,1.54,3,false,0.32);
+            for (const offset of [0.122,0.354]) centreGlazing(g,d*w*offset,7.79,1.68,1.39,3,false,0.34);
+          }
+          const dish = ce(g,w*0.21,3.98,0.62,0.49);
+          H(dish, 0xe4dfcd,0,0,0,0.43,0.083,0.38,18).rotation.x = 1.21;
+        } else if (f.kind === "ece") {
+          const w = f.width;
+          S(g, f.wall, 0, 2.85, 0.06, w, 6.69, 0.13);
+          for (let i=0;i<4;i++) {
+            const u = (i - 1.5) * w / 4;
+            centreGlazing(g,u,4.66,1.72,1.61,3);
+            const paint = i<2 ? 0x396955 : 0x96988f;
+            S(g,paint,u,1.27,0.2,w/4-0.15,2.65,0.15);
+            centreGlazing(g,u,1.49,w/4-0.3,1.89,3,true,0.29);
+            S(g,paint,u,1.48,0.39,0.06,1.97,0.045);
+          }
+          S(g,0x734839,0,6.15,0.21,w,0.21,0.33);
+          S(g,0xb99675,0,2.89,0.31,w,0.46,0.71);
+          H(g,0xbba891,w/2-0.12,3.02,0.36,0.063,6.13);
+          const dish = ce(g,-w*0.17,3.13,0.92,0.69);
+          H(dish,0xc4cac5,0,0,0,0.43,0.09,0.41,18).rotation.x=1.31;
         } else {
           S(g, 0x9f8067, 0, 1.13, 0.11, 4.79, 3.04, 0.21);
           for (let j = -3; j <= 3; j++) S(g, 0x3b3733, j * 0.64, 2.35, 0.23, 0.58, 0.36, 0.04);
@@ -9240,6 +9442,11 @@ function paintCentre({ near, box, at, label, oval }) {
       box(0, 0.35, f.width, 0.8, "#48352b66");
       box(0, 0.25, f.width, 0.56, market ? "#bb3831" : f.kind === "corner" ? "#873837" : "#89725c");
       box(0, 0.23, f.width - 0.14, 0.37, market ? "#ffca28" : "#d1baa2");
+      if (f.label) {
+        box(0,.23,f.width,.51,f.kind === "grocer" ? "#b93335" : f.kind === "selvi" ? "#dfd5ba" : "#adb1b2");
+        if (f.kind==="grocer") box(0,.29,2.31,.36,"#233d74");
+        if (f.kind==="selvi") box(-f.width*.252,1.03,f.width*.35,1.65,"#5b5c56");
+      }
       if (market)
         for (const d of [-1, 1]) {
           box(d * 4, 1, 2, 0.86, "#345637");
@@ -9250,7 +9457,7 @@ function paintCentre({ near, box, at, label, oval }) {
     label(
       f.x,
       f.z,
-      (market ? "ŞOK" : f.kind === "shop" ? "Dükkân" : "Konut") + " · " + f.levels + " kat",
+      (f.label || (market ? "ŞOK" : f.kind === "shop" ? "Dükkân" : f.kind === "ece" ? "Ece Sokak" : f.kind === "brick" ? "Kavşak" : "Konut")) + " · " + f.levels + " kat",
       market ? "#11387c" : "#75433b",
       1.1,
       1,
@@ -9260,13 +9467,180 @@ function paintCentre({ near, box, at, label, oval }) {
     at(-138, 672.4, 0.45, () => {
       box(5.64, 0, 1.55, 10.8, "#c4bfb0");
       box(6.35, 0, 0.123, 10.8, "#252a30");
-      box(5.8, -2.9, 1.5, 3.36, "#585854");
-      box(6, 2.1, 0.16, 1.9, "#254576");
-      box(6, 1.6, 0.73, 1.1, "#c82330");
-      oval(6, 1.6, 0.22, 0.22, "#fff");
-      oval(6, 1.53, 0.17, 0.17, "#c82330");
+      box(5.7, -1.45, 1.22, 5.06, "#e3e0d8");
+      box(5.7, -4.76, 1.22, 1.53, "#434439");
+      box(6, 2.1, 0.32, 1.9, "#faf7ea");
+      box(6, 2.1, 0.16, 1.68, "#254576");
+      box(6, 0.315, 0.73, 1.58, "#c82330");
+      oval(6, 0.45, 0.22, 0.22, "#fff");
+      oval(6, 0.38, 0.17, 0.17, "#c82330");
     });
   }
+}
+// May 2024 street views. These fronts attach to the surveyed footprint
+// instead of adding a second building or moving the collision boundary.
+function streetElevation(f) {
+  const root=ce(Me,f.x,f.base,f.z,f.yaw), g=ce(root), w=f.width;
+  const cream=0xe9e5d8, steel=0x3f494d;
+  S(g,f.wall,0,4.32,.07,w-.02,10.04,.16);
+  if (f.kind==="grocer") {
+    // Pale tiled upper storeys and enclosed projecting bay on the left.
+    for(let col=1;col<22;col++) S(g,0xaaa9a2,w*(col/22-.5),6.2,.155,.013,6.25,.022);
+    for(let row=0;row<7;row++) S(g,0xa19d94,0,3.16+row*.99,.157,w,.014,.021);
+    for(let floor=0;floor<2;floor++){
+      const y=4.72+floor*3.12;
+      S(g,0xcac9bf,-w*.23,y,.24,w*.45,3.09,.29);
+      centreGlazing(g,-w*.23,y,floor?3.18:2.32,floor?2.05:1.55,floor?5:3,false,.42);
+      centreGlazing(g,w*.21,y,2.26,1.57,3,false,.21);
+    }
+    S(g,0x353a40,0,1.17,.27,w-.32,2.9,.39);
+    for(let j=0;j<8;j++){
+      const u=(j-3.5)*(w-.5)/8;
+      S(g,j===5?0x202222:0x58686d,u,1.28,.49,(w-.5)/8-.063,2.43,.04);
+      if (j!==5) S(g,0x475859,u,.53,.53,(w-.5)/8-.07,.96,.05);
+      if (j<2||j>5) S(g,0xabb6ad,u,1.72,.53,(w-.5)/8-.07,1.34,.04);
+    }
+    S(g,0xb63035,0,2.89,.49,w,.7,.44);
+    vA(root,0,2.89,.722,3.33,.59,["SEÇ  MARKET"],"#20386a");
+    for(let j=0;j<2;j++) S(g,0xd3b1a3,0,-.145*j-.05,.81+j*.28,w-.15,.15,.58);
+    for(let j=-4;j<=4;j++) S(g,0x996749,-w*.31, .72,1.37+j*.09,1.95,.07,.081);
+    for(const k of [-1,1])for(const z of [1.08,1.71]) S(g,steel,-w*.31+k*.85,.27,z,.049,.89,.052);
+  } else if(f.kind==="selvi") {
+    // Corner duplex, garden-facing winter room and two open balconies.
+    for(let i=0;i<50;i++) S(g,0xbbaf97,0,i*.184,.154,w,.012,.023);
+    S(g,0xd2bcb5,w*.34,4.62,.19,w*.29,9.36,.16);
+    for(let j=0;j<3;j++){
+      const y=1.54+3.12*j;
+      centreGlazing(g,w*.055,y,1.84,1.74,3,false,.31);
+      for(let k=-3;k<=3;k++) S(g,steel,w*.055+.246*k,y,.48,.024,1.76,.03);
+      S(g,0xa89e95,w*.333,y,.32,1.82,2.1,.08);
+      const u=-w*.252, wide=w*.35;
+      S(g,cream,u,j*3.12,.91,wide,.16,1.78);
+      if(j===0){
+        centreGlazing(g,u,1.37,wide,2.68,6,true,1.81);
+        S(g,0x544d44,u,2.83,1.01,wide+.48,.14,2.32,.13);
+      } else {
+        centreGlazing(g,u,y,wide-.62,2.62,4,false,.23);
+        S(g,0xdacdb3,u,y-1.06,1.74,wide,1.06,.15);
+        for(const side of [-1,1])S(g,cream,u+side*(wide/2-.08),y,.92,.15,3.12,1.74);
+      }
+    }
+  } else {
+    // Grey house on Yeniköy Cd. Closed garage, projecting floor and glass corner.
+    S(g,0x464644,-w*.31,1.21,.23,w*.32,2.81,.21);
+    for(let j=0;j<32;j++)S(g,0x626460,-w*.31,j*.082,.35,w*.312,.046,.04);
+    centreGlazing(g,-w*.025,1.52,1.05,1.41,2,true,.22);
+    centreGlazing(g,w*.195,1.52,1.69,1.45,3,true,.22);
+    for(let j=1;j<=2;j++){
+      const y=3.12*j;
+      S(g,0xb4b2ae,0,y,.72,w,.26,1.56);
+      for(let k=-1;k<=1;k++)centreGlazing(g,w*.309*k,y+1.59,w*.24,1.39,4,false,.29);
+      if(j===2)centreGlazing(g,-w*.19,y+1.51,w*.59,2.73,9,true,1.51);
+      S(g,0xb8b8b3,0,y+.48,1.49,w,.81,.1);
+      S(g,steel,0,y+.94,1.48,w,.053,.081);
+    }
+    for(const d of [-1,1]){
+      const antenna=ce(g,w*.36+d*.47,3.57,1.21,d*.25);
+      H(antenna,d<0?0xc4ae85:0x71564b,0,0,0,.445,.095,.44,18).rotation.x=1.24;
+      S(antenna,steel,0,-.32,0,.05,.72,.05);
+    }
+  }
+  At(g,false);
+  return root;
+}
+
+// src/school.js
+// Yeniköy İlkokulu. The south wall follows OSM way 659598041.
+// Yard markings follow the aerial view and the school's October 2026 photos.
+const schoolYard = {x:-245.8, z:568.95, angle:Math.atan2(4.5,47.6)};
+let schoolScene, schoolAsphalt;
+function schoolSurface() {
+  if (schoolAsphalt) return schoolAsphalt;
+  const canvas = document.createElement("canvas");
+  canvas.width=1280; canvas.height=640;
+  const c=canvas.getContext("2d");
+  c.scale(32,32);
+  c.fillStyle="#777477"; c.fillRect(0,0,40,20);
+  for(let i=0;i<16000;i++){
+    c.fillStyle=i%2?"#ffffff19":"#201a241a";
+    c.fillRect((i*0.723293)%40,(i*i*0.376548)%20,.052,.052);
+  }
+  c.translate(20,0);
+  c.strokeStyle="#fffbe3"; c.lineWidth=.105;
+  c.strokeRect(-2,6,18,9);
+  for(const x of [4,7,10]){
+    c.beginPath(); c.moveTo(x,6); c.lineTo(x,15); c.stroke();
+  }
+  c.strokeStyle="#ffc933"; c.lineWidth=.18;
+  c.beginPath(); c.arc(-7.3,10.5,2.75,0,2*Math.PI); c.stroke();
+  for(let j=0;j<12;j++){
+    const a=j*Math.PI/6;
+    c.fillStyle="#fff9dc";
+    c.beginPath();c.arc(-7.3+2.13*Math.cos(a),10.5+2.13*Math.sin(a),.22,0,2*Math.PI); c.fill();
+  }
+  for(let i=0;i<8;i++){
+    const row=[0,0,-1,1,0,-1,1,0][i];
+    const z=[0,1,2,2,3,4,4,5][i];
+    c.strokeStyle="#ffeed1"; c.lineWidth=.062;
+    c.strokeRect(-16+row*.67,5+z*.68,.66,.66);
+    c.font="bold .42px sans-serif";c.fillText(String(i+1),-15.78+row*.67,5.46+z*.68);
+  }
+  return schoolAsphalt=canvas;
+}
+function drawSchool(){
+  const {x,z,angle}=schoolYard;
+  const nearby=c0(x,z)<160;
+  if(schoolScene) {schoolScene.visible=nearby;return;}
+  if(!nearby)return;
+  const root=schoolScene=ce(Me,x,It(x,z)+.055,z,angle);
+  const tex=new mn(schoolSurface());
+  tex.colorSpace=hA;tex.anisotropy=4;
+  const court=new kt(new q0(40,20),new Ki({map:tex}));
+  court.rotation.x=-Math.PI/2;
+  court.position.set(0,0,10);
+  court.receiveShadow=true;
+  root.add(court);
+  const detail=ce(root);
+  const metal=0x455761, cream=0xf3e7ca;
+  const levelBase=houseBase(42,-247.1,559.925)-root.position.y;
+  const facade=ce(detail,0,levelBase,0);
+  const floors=villagePlans[42].levels;
+  S(facade,cream,0,floors*1.56-.35,.075,47.54,floors*3.12+.7,.18);
+  for(let j=0;j<floors;j++){
+    const y=j*3.12;
+    S(facade,0xc18a70,0,y+.08,.21,47.6,.19,.16);
+    for(let n=-7;n<=7;n++){
+      if(!n)continue;
+      centreGlazing(facade,n*3.11,y+1.69,2.24,1.62,3,false,.245);
+    }
+    if(j)centreGlazing(facade,0,y+1.52,2.52,2.22,4,true,.315);
+  }
+  S(facade,0x405769,0,1.1,.31,2.75,2.34,.24);
+  S(facade,cream,0,1.14,.48,.07,2.26,.1);
+  S(facade,0xae6953,0,2.93,.97,4.4,.16,1.94);
+  vA(root,0,levelBase+2.58,.52,3.65,.53,["YENİKÖY İLKOKULU"],"#1d4d78");
+  // Freestanding board on the south side, beside the painted court.
+  const hoop=ce(detail,13.8,0,18.65);
+  S(hoop,metal,0,1.68,0,.12,3.5,.12);
+  S(hoop,metal,0,3.14,-.46,.09,.09,1);
+  S(hoop,0xe9ede6,0,3.36,-.96,1.8,1.15,.09);
+  for(const d of [-1,1]){
+    S(hoop,0x993c29,d*.34,3.3,-1.02,.038,.5,.02);
+    S(hoop,0x993c29,0,3.3+d*.24,-1.02,.7,.04,.02);
+  }
+  const rim=a=>[.24*Math.sin(a),3.04,-1.31+.24*Math.cos(a)];
+  for(let j=0;j<16;j++)st(hoop,0xdc562b,rim(j*Math.PI/8),rim((j+1)*Math.PI/8),.021);
+  At(detail);
+}
+function paintSchool(c,near,at) {
+  const {x,z,angle}=schoolYard;
+  if (!near(x,z,33)) return;
+  at(x,z,-angle,()=>{
+    c.drawImage(schoolSurface(),-20,0,40,20);
+    c.fillStyle="#f5f2eb";c.fillRect(12.9,17.58,1.8,.16);
+    c.strokeStyle="#b33819";c.lineWidth=.08;
+    c.beginPath();c.arc(13.8,17.34,.24,0,Math.PI*2);c.stroke();
+  });
 }
 
 // src/market.js
@@ -10043,8 +10417,7 @@ function promenadeFurniture({ x, z, yaw, shade, roses }) {
     green = 0x226e65;
   // Local +Z faces the Black Sea. Earth feet extend below the verge on slopes.
   const ground = (u, v) =>
-    It(x + u * Math.cos(yaw) + v * Math.sin(yaw), z - u * Math.sin(yaw) + v * Math.cos(yaw)) -
-    group.position.y;
+    It(x + u * Math.cos(yaw) + v * Math.sin(yaw), z - u * Math.sin(yaw) + v * Math.cos(yaw)) - group.position.y;
   const bin = ce(group, 2.86, ground(2.86, -0.73), -0.73);
   H(bin, green, 0, 0.36, 0, 0.25, 1.03, 0.29, 10);
   H(bin, iron, 0, 0.91, 0, 0.31, 0.11, 0.31, 10);
@@ -10052,8 +10425,12 @@ function promenadeFurniture({ x, z, yaw, shade, roses }) {
   H(bin, 0xc4d4bc, 0, 0.74, 0, 0.29, 0.045, 0.29, 10);
   for (const side of [-1, 1]) {
     const u = side * 0.91;
-    for (const [v, top] of [[0.18, 0.49], [-0.22, 1]]) {
-      const y = ground(u, v), base = y - 0.24;
+    for (const [v, top] of [
+      [0.18, 0.49],
+      [-0.22, 1],
+    ]) {
+      const y = ground(u, v),
+        base = y - 0.24;
       S(group, iron, u, (top + base) / 2, v, 0.085, top - base, 0.085);
       S(group, 0x616867, u, y + 0.012, v, 0.17, 0.047, 0.15);
     }
@@ -10069,17 +10446,7 @@ function promenadeFurniture({ x, z, yaw, shade, roses }) {
         vz = (i - 4) * 0.18,
         h = 0.59 + 0.06 * Math.sin(i * 4);
       C5(garden, hv, i % 2 ? 0x5b8437 : 0x416734, vx, h, vz, 0.21, 0.2, 0.23);
-      C5(
-        garden,
-        hv,
-        i % 4 === 0 ? 0xffede0 : roses ? 0xda4357 : 0xf7b835,
-        vx,
-        h + 0.16,
-        vz,
-        0.1,
-        0.085,
-        0.11,
-      );
+      C5(garden, hv, i % 4 === 0 ? 0xffede0 : roses ? 0xda4357 : 0xf7b835, vx, h + 0.16, vz, 0.1, 0.085, 0.11);
     }
   }
   for (let i = 0; i < 4; i++) {
@@ -10100,19 +10467,20 @@ function promenadeFurniture({ x, z, yaw, shade, roses }) {
         st(group, timber, [u, 1.82, v], [u - 0.45 * side, 2.27, v], 0.069, 4);
       }
     }
-    for (let j = -7; j <= 7; j++)
-      S(group, j % 2 ? 0xd4a571 : 0xc38b55, j * 0.25, 2.55, 0, 0.18, 0.106, 2.42);
+    for (let j = -7; j <= 7; j++) S(group, j % 2 ? 0xd4a571 : 0xc38b55, j * 0.25, 2.55, 0, 0.18, 0.106, 2.42);
   }
   return At(group, false);
 }
 function drawPromenade(time) {
+  drawShoreKiosk();
   for (const stop of promenadeStops) {
     const visible = Math.hypot(ze - stop.x, Ve - stop.z) < 108;
     if (visible && !stop.mesh) stop.mesh = promenadeFurniture(stop);
     if (stop.mesh) stop.mesh.visible = visible;
   }
 }
-function paintPromenade({ near, at, box, oval, shadow }) {
+function paintPromenade({ near, at, box, oval, shadow, path, label }) {
+  paintShoreKiosk({ near, at, box, path, label });
   for (const { x, z, yaw, shade, roses } of promenadeStops) {
     if (!near(x, z, 4)) continue;
     at(x, z, -yaw, () => {
@@ -10146,6 +10514,151 @@ function paintPromenade({ near, at, box, oval, shadow }) {
         }
     });
   }
+}
+// Selvi Sk / Sahil Cd, Google Street View May 2024 and Lika Tanıtım Sep 2023.
+// Coordinates are mapped road-facing wall endpoints (final plans 262 and 910).
+// Heights and window widths are visual estimates. +Z faces the road.
+const shoreKiosk = [
+  [-257.1, -249.9, -250.1, -246.6, 8.88],
+  [-249.7, -246.8, -234.5, -238.4, 11.22],
+].map(([a, b, c, d, depth]) => ({
+  x: (a + c) / 2,
+  z: (b + d) / 2,
+  yaw: -Math.atan2(d - b, c - a),
+  width: Math.hypot(c - a, d - b),
+  depth,
+}));
+let kioskMesh;
+function shoreKioskModel() {
+  const root = ce(Me),
+    cream = 0xe5d6b7,
+    shadow = 0x988971,
+    iron = 0x484d48;
+  const base = It(-246, -244);
+  for (const [index, { x, z, yaw, width: w, depth: d }] of shoreKiosk.entries()) {
+    const wall = ce(root, x, base, z, yaw);
+    const h = index ? 3.08 : 2.86;
+    S(wall, cream, 0, h / 2 - 1.18, -d / 4, w, h + 2.36, d / 2);
+    for (let j = 1; j <= 6; j++) {
+      const y = h - j * 0.52;
+      S(wall, shadow, 0, y, 0.01, w, 0.019, 0.02);
+      for (const side of [-1, 1]) S(wall, shadow, side * (w / 2 + 0.009), y, -d / 4, 0.018, 0.019, d / 2);
+    }
+    if (!index) {
+      S(wall, cream, 0, h / 2 - 1.18, -d * 0.75, w, h + 2.36, d / 2);
+      const roof = ce(wall, 0, h, -d / 2);
+      roof.scale.z = (d + 0.86) / (w + 0.86);
+      H(roof, 0x455844, 0, 0.77, 0, (w + 0.86) / Math.SQRT2, 1.54, 0.15, 4).rotation.y = Math.PI / 4;
+      S(roof, 0x293732, 0, 0, 0, w + 0.92, 0.13, w + 0.92);
+      H(roof, iron, 0, 2.22, 0, 0.035, 1.55);
+      for (let i = -1; i <= 1; i++) S(wall, shadow, i * 2.08, 1.42, 0.012, 0.022, 2.82, 0.023);
+      for (let j = 0; j < 7; j++)
+        C5(
+          wall,
+          hv,
+          j % 2 ? 0x688057 : 0x87936a,
+          -w / 2 - 1.82 + 0.9 * Math.sin(j * 2.8),
+          0.85 + 0.8 * Math.cos(j * 2),
+          -4 + 1.5 * Math.cos(j),
+          1.44,
+          1.58,
+          1.67,
+        );
+      continue;
+    }
+    // Pale corrugated gable, seaward veranda and shuttered road elevation.
+    const run = d / 2 + 0.49,
+      rise = 1.23,
+      slope = Math.atan2(rise, run);
+    for (const side of [-1, 1]) {
+      const mid = -d / 2 + (side * run) / 2;
+      S(wall, 0xdedfd6, 0, h + rise / 2, mid, w + 0.85, 0.13, Math.hypot(run, rise), side * slope);
+      for (let k = -18; k <= 18; k++)
+        S(
+          wall,
+          0xf2efe1,
+          k * 0.48,
+          h + rise / 2 + 0.079,
+          mid,
+          0.058,
+          0.04,
+          Math.hypot(run, rise),
+          side * slope,
+        );
+      S(wall, iron, 0, h - 0.075, -d / 2 + side * run, w + 0.91, 0.12, 0.11);
+      for (let k = 0; k < 13; k++)
+        S(
+          wall,
+          0xb8885a,
+          side * (w / 2 - 0.09),
+          h + (rise * (k + 0.5)) / 13,
+          -d / 2,
+          0.135,
+          rise / 13 + 0.008,
+          d * (1 - (k + 0.5) / 13),
+        );
+    }
+    S(wall, 0x4b4b42, 0, 1.35, -d / 2 - 0.04, w, 2.62, 0.09);
+    S(wall, 0xb8b4a0, 0, -0.47, -d * 0.75, w, 1.09, d / 2);
+    for (let j = -3; j <= 3; j++) S(wall, iron, j * (w / 6 - 0.05), 1.5, -d + 0.13, 0.115, 3.08, 0.115);
+    for (const [u, y, span, height] of [
+      [-5.8, 2.18, 0.39, 0.4],
+      [1.6, 2.18, 0.39, 0.4],
+      [2.7, 2.18, 0.39, 0.4],
+      [-0.48, 1.52, 1.37, 1.03],
+      [4.54, 1.42, 1.54, 1.67],
+      [6.56, 1.19, 0.95, 2.39],
+    ]) {
+      S(wall, iron, u, y, 0.038, span + 0.096, height + 0.095, 0.06);
+      S(wall, height < 0.5 ? 0x353c40 : 0xd3d0c6, u, y, 0.083, span, height, 0.05);
+      if (height > 0.5)
+        for (let k = 1; k < 10; k++)
+          S(wall, 0xb9b5a8, u, y - height / 2 + (height * k) / 10, 0.118, span, 0.013, 0.018);
+    }
+    S(wall, 0xae4136, 7.83, 2.23, 0.043, 0.69, 0.31, 0.059);
+    S(wall, 0xa49e93, -0.5, 0.05, 0.43, 2.17, 0.38, 0.84);
+    st(wall, 0x353d3c, [-w / 2, 2.7, 0.13], [0, 2.54, 0.13], 0.026);
+    st(wall, 0x353d3c, [0, 2.54, 0.13], [w / 2, 2.7, 0.13], 0.026);
+  }
+  return At(root);
+}
+function drawShoreKiosk() {
+  const nearKiosk = Math.hypot(ze + 244, Ve + 249) < 430;
+  if (nearKiosk && !kioskMesh) kioskMesh = shoreKioskModel();
+  if (kioskMesh) kioskMesh.visible = nearKiosk;
+}
+function paintShoreKiosk({ near, at, box, path, label }) {
+  if (!near(-244, -249, 25)) return;
+  for (const [index, { x, z, yaw, width: w, depth: d }] of shoreKiosk.entries())
+    at(x, z, -yaw, () => {
+      const a = w / 2 + 0.42,
+        b = d + 0.44;
+      box(0.74, -d / 2 + 0.89, 2 * a, d + 0.94, "#28262055");
+      box(0, -d / 2, 2 * a, d + 0.94, index ? "#ddded8" : "#4f654d");
+      if (index) {
+        box(0, -d * 0.25 + 0.22, 2 * a, d / 2 + 0.45, "#babcb6");
+        for (let i = -18; i <= 18; i++) box(i * 0.48, -d / 2, 0.068, d + 0.86, "#fffef3");
+        box(0, -d / 2, 2 * a, 0.14, "#a7aaa3");
+      } else {
+        path?.(
+          [
+            [-a, 0.44],
+            [0, -d / 2],
+            [a, 0.44],
+          ],
+          "#324c38",
+        );
+        path?.(
+          [
+            [-a, -b],
+            [0, -d / 2],
+            [a, -b],
+          ],
+          "#738166",
+        );
+      }
+    });
+  label?.(-244, -249, "Sahil Büfe", "#395549");
 }
 
 // src/verge.js
@@ -10567,9 +11080,11 @@ function _i(satellite = false, page) {
         : "") +
       (page === "center" || page === "home"
         ? '<h2>Merkez turu</h2><div class="grid">' +
-          centreViews.map(([name], i) => He("view/" + i, name, "MapPin", "blue")).join("") +
+          centreViews.slice(0,-2).map(([name], i) => He("view/" + i, name, "MapPin", "blue")).join("") +
           "</div>"
         : "") +
+      (page === "coast" || page === "home" ? '<div class="grid">' + centreViews.slice(-2).map(([name],i) =>
+        He("view/" + (centreViews.length - 2 + i), name, "MapPin", "blue")).join("") + "</div>" : "") +
       He("land", "Tarla pazarı", "Wheat") +
       He("streets", "Sokak rehberi", "MapPin", "blue") +
       '<h2>Köyde buluş</h2><div class="atlas-grid">' +
@@ -11004,6 +11519,7 @@ function A2() {
       He("backup", "Kayıt taşı · JSON", "FolderOpen", "blue") +
       (!window.YenikoyAndroid && location.protocol.startsWith("http") ? '<p><a href="./Yenikoy-Cevrimdisi.zip" download>Çevrimdışı oyun paketini indir ↓</a></p>' : "") +
       He("mode", flatMode ? "3B modunu dene" : "Canvas 2D moduna geç", "Map", "blue") +
+      rotationButton() +
       He("full", "Tam ekran", "SlidersHorizontal", "blue") +
       He("info", "Nasıl oynanır?", "NotebookTabs") +
       He("bel", "Arnavutköy Belediyesi", "MapPin", "blue") +
@@ -11012,6 +11528,7 @@ function A2() {
       "</small>",
     (i) => {
       if (i === "backup") return backupMenu(A2);
+      if (i === "wide") return changeOrientation();
       if (i === "mode") {
         $A();
         if (!flushFarms()) {
@@ -12779,6 +13296,7 @@ function _4() {
 // Opening a dialog on pointerdown lets a touch release click through to it.
 // Only harvesting needs immediate repeat, all other actions use a single click.
 let harvestPointer = null;
+Ze("pack").setAttribute("aria-label","Çiftlik defterini aç");
 Ze("action").onpointerdown = (event) => {
   harvestPointer = null;
   if (event.button !== 0 || zA || busRide) return;
@@ -13098,11 +13616,57 @@ function backupMenu(back = xu, note = "") {
   };
 }
 
+// src/rotation.js
+// Rotation changes the viewport, never the farm or renderer.
+const phoneLayout = () => !!window.YenikoyAndroid?.landscape || navigator.maxTouchPoints > 0;
+let wideLock = window.YenikoyAndroid?.isLandscapeLocked?.() === true;
+function rotationButton() {
+  return phoneLayout() ? He("wide", wideLock ? "Otomatik döndür" : "Yatay oyna", "SlidersHorizontal", "blue") : "";
+}
+async function changeOrientation() {
+  const enabled = !wideLock;
+  try {
+    if (window.YenikoyAndroid?.landscape) {
+      window.YenikoyAndroid.landscape(enabled);
+    } else if (enabled) {
+      if (!screen.orientation?.lock) throw Error();
+      if (!document.fullscreenElement && document.documentElement.requestFullscreen)
+        await document.documentElement.requestFullscreen();
+      await screen.orientation.lock("landscape");
+    } else screen.orientation.unlock();
+    wideLock = enabled;
+    t0();
+  } catch {
+    const message = "Yatay oynamak için cihazda otomatik döndürmeyi açıp telefonu yan çevir.";
+    wA("Ekran yönü", "<p>" + message + "</p>" + He("ok", "Tamam"), t0);
+  }
+}
+function refreshLayout() {
+  gs();
+  harvestPointer = null;
+  $P();
+  if (!Ze("overlay").hidden && !document.hidden) {
+    // A paused 2D canvas is cleared when its backing dimensions change.
+    Vv();
+  }
+}
+let layoutFrame = 0;
+addEventListener("resize", () => {
+  if (layoutFrame) cancelAnimationFrame(layoutFrame);
+  layoutFrame = requestAnimationFrame(refreshLayout);
+});
+document.addEventListener("fullscreenchange", () => {
+  if (!document.fullscreenElement && !window.YenikoyAndroid) wideLock = false;
+});
+
 // src/tour.js
 let tourActive = false, tourStart, tourIndex;
 const postcards = [
   ["Yeniköy Meydanı", "Camiden çıkınca kahveye uğra. Akşam köylüler burada buluşuyor.", -146.6, 688.6, -.482, -.28, 115],
+  ["Özgürlük Caddesi", "Meydanın köşesinden Ece Sokak’a bak. Kepenklerin üzerinde tuğla duvarlar yükseliyor.", -143.34, 691.36, 1.12, -.22, 139],
+  ["Okul bahçesi", "Yerdeki sarı halka, saha çizgileri ve pota… Teneffüs zili çalsa ilk hangi oyuna koşardın?", -257, 586, -.46, -.08, 172],
   ["Karpuz tarlası", "Yeniköy Karpuz Festivali’nde en ağır karpuz yarışır. İrisini ayır, birini de dilimleyip ye.", 0, 0, 0, .15, 220],
+  ["Sahil Büfe", "Sahil Caddesi’nde yeşil çatının yanında kısa bir mola. Arkasında Karadeniz var.", -246, -239, .46, -.05, 342],
   ["Karaburun Limanı", "Oltanı al, mendirekte bir yer seç. Balık vurunca hemen çek.", -3417.5, -2179, -1.38, .14, 390],
   ["Yeniköy sahili", "Kumdan suya doğru yürü. Şamandıraların arasında yüzme turu seni bekliyor.", 19, Dt(19)+6, 1.26, .03, 505],
   ["Karadeniz’de gün batımı", "Yeniköy’de bir gün bitti. Şimdi kendi hikâyeni başlat.", -112, Dt(-112)+1.5, 1.3, -.17, 689],

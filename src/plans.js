@@ -195,7 +195,17 @@ function preparePlans() {
         : area >= 145 && score < 14 && roof.z > 400 && roof.z < 900
           ? 3
           : 2);
-    return { levels, front, roof, entry, edges, points, area, rise: Math.min(2.4, roof.b * 0.42 + 0.14) };
+    const roofTint = record?.roof == null ? null : "#" + record.roof.toString(16).padStart(6, "0");
+    // Two adjoining roof ridges share one footprint. Keep the street perimeter
+    // and collision index unchanged. The eaves meet at the two inset corners.
+    const wings = record?.twinRoof && ring.length === 9
+      ? [ring.slice(0,5),ring.slice(4,9)].map(points => {
+          const outline = [...points, points[0]];
+          const frame = roofFrame(outline);
+          return { points, outline, roof:frame, rise:Math.min(2.4,frame.b*.42+.14) };
+        })
+      : null;
+    return { levels, wings, roofTint, front, roof, entry, edges, points, area, rise: Math.min(2.4, roof.b * 0.42 + 0.14) };
   });
   planOpenings(villagePlans);
 }

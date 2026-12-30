@@ -457,3 +457,49 @@ body[data-mode="2d"] #intro {
 #postcards div{display:flex;gap:6px}
 #postcards button:nth-child(2){background:#ffc54d;color:#123533}
 #postcards button:last-child{margin-left:auto}
+/* Handheld landscape, including phones with a cutout and short browser viewports. */
+@media (orientation:landscape) and (max-height:560px) {
+  :root {--edge:clamp(6px,2.4dvh,12px);--circle:clamp(38px,11dvh,46px)}
+  #overlay {padding:max(5px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
+  #overlay section {width:min(640px,100%);max-width:100%;max-height:100%;min-height:0;border-radius:18px}
+  #overlay {grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr)}
+  #title {padding:4px 12px;flex-shrink:0}
+  #title h1 {font-size:19px}
+  #close {width:38px;height:38px}
+  main {min-height:0;gap:8px;overscroll-behavior:contain;padding:10px}
+  main button {min-height:40px}
+  #ui #mission {top:calc(var(--edge) + var(--circle) + 7px);min-width:0;width:min(32%,205px);padding:6px 9px;gap:5px;min-height:43px;border-radius:15px}
+  #mission i {width:27px}
+  #goal {font-size:13px;padding-right:33px}
+  #count {font-size:11px;padding-top:1px}
+  #ui #village {top:calc(var(--edge) + var(--circle) + 61px);min-height:38px;font-size:14px;padding:5px 10px}
+  #ui #visit {top:calc(var(--edge) + var(--circle) + 7px);max-width:29%;padding:6px 9px;min-height:39px}
+  #ui #joystick {width:clamp(86px,30dvh,136px);bottom:calc(var(--edge) + 4px);left:calc(var(--edge) + 1.4vw)}
+  #actions {right:calc(var(--edge) + 1vw);bottom:calc(var(--edge) + 6px);gap:1.5vw}
+  #ui #action {width:clamp(72px,min(24dvh,14vw),105px);font-size:14px}
+  #ui #alt {width:clamp(55px,min(18dvh,11vw),74px);font-size:12px}
+  #pack {left:46%;gap:4px;padding-right:10px;font-size:14px}
+  #ui:not(.on-bus) #rideInfo {left:46%;max-width:40%;bottom:calc(var(--edge) + var(--circle) + 13px);white-space:normal;font-size:12px;padding:5px 10px}
+  #stamina {top:calc(var(--edge) + var(--circle) + 10px);max-width:31%;font-size:12px;padding:6px 9px}
+  #stamina:not([hidden]) ~ #float {top:42%}
+  #ui:has(#stamina:not([hidden])) #toast {top:auto;bottom:28%}
+  #postcards {bottom:max(10px,env(safe-area-inset-bottom));left:max(12px,env(safe-area-inset-left));font-size:14px;padding:12px;max-width:min(410px,68vw)}
+  #postcards p {margin:3px 0 8px}
+  #postcards,#postcards * {touch-action:pan-y}
+  .start {bottom:max(8px,env(safe-area-inset-bottom))}
+}
+@media (orientation:landscape) and (max-height:320px), (orientation:landscape) and (max-width:590px) {
+  #day,#clock b,#mission i,#village span,#pack b,#pack i:not(:first-child),#pack span {display:none}
+  #ui #pack {left:43%;padding:0 9px}
+  #pack i:first-child {margin:0;width:33px}
+  #ui #mission {grid-template-columns:0 1fr auto;gap:0;width:32%}
+  #ui #village {top:calc(var(--edge) + var(--circle) + 57px)}
+  #ui #joystick {width:min(28dvh,93px)}
+  #ui #visit span {font-size:11px}
+  #ui #action {width:70px;font-size:13px}
+  #ui #alt {width:55px}
+  #ui #toast {max-width:32%;font-size:11px}
+  #ui:not(.on-bus) #rideInfo {left:44%;max-width:36%}
+  #rendererHint:not(:empty) {top:4px;bottom:auto;left:4px;right:auto;max-width:25%;font-size:10px}
+  .logo {width:min(66dvh,48vw)}
+}

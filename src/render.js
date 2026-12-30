@@ -20,7 +20,7 @@ function $P() {
     (ko.shadowMap.enabled = x.quality));
 }
 $P();
-addEventListener("resize", $P);
+// Viewport changes are handled by rotation.js.
 function e2(i) {
   x.tool = i;
   if (flatMode) return;
@@ -130,6 +130,7 @@ function Vv() {
   streetFurniture();
   drawHouseDetail();
   drawCentre();
+  drawSchool();
   drawBeachDetail();
   drawSwimming();
   drawBeds();

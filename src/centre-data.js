@@ -1,12 +1,17 @@
 // Indices refer to the ordered build + outlines arrays of the embedded map.
 // Storey counts and finishes are visual estimates from the May 2024 street survey.
 const centreBuildings = {
+  42: { wall: 0xf3e7ca, roof: 0x8d6263 },
   52: { levels: 2, wall: 0xdab58d, edge: 2, kind: "shop" },
-  53: { levels: 3, wall: 0xc5b49c, edge: 2, kind: "brick" },
+  // Ece Sokak separates the low shop row from the partly unfinished block.
+  53: { levels: 2, wall: 0xcd9f72, edge: 2, kind: "ece" },
+  454: { levels: 3, wall: 0xc5b49c, edge: 1, kind: "brick" },
   56: { levels: 3, wall: 0xbbb39f, edge: 0, kind: "corner" },
   74: { levels: 1, wall: 0xc9bb9d },
-  397: { levels: 3, wall: 0xc5c1b5 },
-  613: { levels: 3, wall: 0xd4ac94 },
+  ...observedHomes,
+  84: { levels: 3, wall: 0xcecdc8, edge: 2, kind: "grocer", label:"Seç Market", roof:0x86827c },
+  58: { levels: 3, wall: 0xaaa8a6, edge: 2, kind: "grey", label:"Yeniköy Cd." },
+  396: { levels: 3, wall: 0xddd3ba, edge: 0, kind: "selvi", label:"Selvi Sk." },
 };
 let marketKey;
 function initCentre() {
@@ -28,7 +33,7 @@ function initCentre() {
   marketKey = dA.build.length + dA.outlines.length;
   // Approximate infill in the gap west of the existing pair of shops.
   dA.outlines.push(marketOutline);
-  centreBuildings[marketKey] = { levels: 2, wall: 0xd29d91, edge: 2, kind: "market" };
+  centreBuildings[marketKey] = { levels: 2, wall: 0xb58c81, edge: 2, kind: "market" };
 }
 
 // On a slope the street entrance is a better datum than the roof centroid.

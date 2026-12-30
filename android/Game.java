@@ -15,11 +15,22 @@ public class Game extends Activity {
     private WebView game;
     private ValueCallback<Uri[]> picker;
     private String output;
+    private volatile boolean landscapeLocked;
 
     private void message(String s) { Toast.makeText(this,s,Toast.LENGTH_LONG).show(); }
     private boolean local(String s) { return PAGE.equals(s) || (PAGE+"?mode=2d").equals(s); }
 
     public class Backup {
+        @JavascriptInterface public boolean isLandscapeLocked() { return landscapeLocked; }
+        @JavascriptInterface public void landscape(boolean enabled) {
+            runOnUiThread(()->{
+                if (!local(game.getUrl())) return;
+                landscapeLocked=enabled;
+                setRequestedOrientation(enabled
+                    ? android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+                    : android.content.pm.ActivityInfo.SCREEN_ORIENTATION_FULL_USER);
+            });
+        }
         @JavascriptInterface public void save(String json) {
             if (json==null || json.length()>262144) return;
             runOnUiThread(()->{

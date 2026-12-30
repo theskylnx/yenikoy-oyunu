@@ -183,7 +183,15 @@ function drawCanvasGame(c, w, h) {
         for (const [x, z] of p) line.lineTo(x, z);
         return { ...bounds(p, size), line, paved: !!name && size >= 4 };
       }),
-      homes: xv.map(([, p], i) => ({ ...bounds(p), plan: villagePlans[i], kind: xv[i][0] })),
+      homes: xv.flatMap(([kind,p], i) => {
+        if (i === 262 || i === 910) return [];
+        const plan = villagePlans[i];
+        if (!plan.wings) return [{...bounds(p), plan, kind}];
+        return plan.wings.map((wing, j) => ({
+          ...bounds(wing.outline), kind,
+          plan: {...plan, roof:wing.roof, entryBay:j ? -1 : plan.entryBay},
+        }));
+      }),
       piers: [...dA.jetties, dA.quay].map((p) => bounds(p)),
     };
   }
@@ -347,7 +355,8 @@ function drawCanvasGame(c, w, h) {
     }
   paintRiprap({ near, oval, time });
   paintHarbor({ c, near, at, box, oval, path, shadow, label, time });
-  paintPromenade({ near, at, box, oval, shadow });
+  paintPromenade({ near, at, box, oval, shadow, path, label });
+  paintSchool(c,near,at);
   if (ze < -1900 && Ve < -800) {
     path(Ei, "#207db4", 2.5);
     path(Ei, paper, 0.113);
@@ -381,7 +390,7 @@ function drawCanvasGame(c, w, h) {
   for (const house of houses) {
     const { x: u, z: v, angle, a, b } = house.plan.roof;
     const variant = Math.abs(Math.floor(u * 17 + v * 23));
-    const tint = ["#bd6043", "#ae5034", "#bc6c4d", "#a35340", "#c6754b", "#a84c37", "#a56147", "#946152"][
+    const tint = house.plan.roofTint || ["#bd6043", "#ae5034", "#bc6c4d", "#a35340", "#c6754b", "#a84c37", "#a56147", "#946152"][
       variant % 8
     ];
     path(house.p, "#493b32", 0.34);

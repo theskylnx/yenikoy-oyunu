@@ -53,6 +53,7 @@ function A2() {
       He("backup", "Kayıt taşı · JSON", "FolderOpen", "blue") +
       (!window.YenikoyAndroid && location.protocol.startsWith("http") ? '<p><a href="./Yenikoy-Cevrimdisi.zip" download>Çevrimdışı oyun paketini indir ↓</a></p>' : "") +
       He("mode", flatMode ? "3B modunu dene" : "Canvas 2D moduna geç", "Map", "blue") +
+      rotationButton() +
       He("full", "Tam ekran", "SlidersHorizontal", "blue") +
       He("info", "Nasıl oynanır?", "NotebookTabs") +
       He("bel", "Arnavutköy Belediyesi", "MapPin", "blue") +
@@ -61,6 +62,7 @@ function A2() {
       "</small>",
     (i) => {
       if (i === "backup") return backupMenu(A2);
+      if (i === "wide") return changeOrientation();
       if (i === "mode") {
         $A();
         if (!flushFarms()) {
