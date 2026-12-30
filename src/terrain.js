@@ -27,29 +27,72 @@ A = refine(A, -2340, -520, 8);
 A = refine(A, -520, 180, 5);
 r = refine(r, -380, 80, 5);
 r = refine(r, 525, 825, 5);
-for (let P of r)
-  for (let l of A) {
-    let c = P - Dt(l),
-      u = It(l, P),
-      h = i.length / 3;
-    i.push(l, u, P);
-    let g = new x0(c < 30 ? "#e5c992" : P > 2750 ? "#97b962" : "#9dba72");
-    if (
-      (c < 8 && g.lerp(new x0("#a58b6d"),wt((7-c)/6)),
-      c >= 30 &&
-        P < 2750 &&
-        g.lerp(
-          new x0("#739142"),
-          wt(0.28 + 0.16 * me(l * 0.025) + 0.13 * nt(P * 0.064) + 0.08 * me(l * 0.4 + P)),
-        ),
-      g.multiplyScalar(0.94 + ke() * 0.1),
-      e.push(g.r, g.g, g.b),
-      P !== r[0] && l !== A[0])
-    ) {
-      let p = h - A.length;
-      t.push(p - 1, h - 1, h, p - 1, h, p);
+// The coast in both modes is a piecewise linear function sampled every
+// metre. Subdivide only where a chord would miss a bend by over 35 cm.
+const shoreColumns = [A[0]];
+function traceShore(left, right) {
+  let split = null, error = 0.35;
+  const lo = Dt(left), slope = (Dt(right) - lo) / (right - left);
+  for (let u = left + 1; u < right; u++) {
+    const miss = Math.abs(Dt(u) - lo - (u - left) * slope);
+    if (miss > error) { split = u; error = miss; }
+  }
+  if (split !== null) {
+    traceShore(left, split);
+    traceShore(split, right);
+  } else shoreColumns.push(right);
+}
+for (let k = 1; k < A.length; k++) traceShore(A[k - 1], A[k]);
+A = shoreColumns;
+function groundPoint(l, P) {
+  const c = P - Dt(l), h = i.length / 3;
+  i.push(l, It(l, P), P);
+  const g = new x0(c < 30 ? "#e5c992" : P > 2750 ? "#97b962" : "#9dba72");
+  if (c < 8) g.lerp(new x0("#a58b6d"), wt((7 - c) / 6));
+  if (c >= 30 && P < 2750)
+    g.lerp(new x0("#739142"),
+      wt(0.28 + 0.16 * me(l * 0.025) + 0.13 * nt(P * 0.064) + 0.08 * me(l * 0.4 + P)));
+  g.multiplyScalar(0.94 + ke() * 0.1);
+  e.push(g.r, g.g, g.b);
+  return h;
+}
+// Keep the rectangular base grid addressable for the road grading below.
+for (let P of r) for (let l of A) groundPoint(l, P);
+// Give the sand and submerged floor a shared edge exactly at Dt(x).
+// Connect the two sides separately so no triangle shortcuts across a bay.
+function beachColumn(col) {
+  const x = A[col], z = Dt(x), sea = [], land = [];
+  for (let row = 0; row < r.length; row++) {
+    const vertex = row * A.length + col;
+    if (r[row] < z - 4) sea.push(vertex);
+    if (r[row] > z + 7) land.push(vertex);
+  }
+  const rim = [-4, 0, 1, 4, 7].map(offset => groundPoint(x, z + offset));
+  return { sea: [...sea, rim[0]], rim, land: [rim[4], ...land] };
+}
+function joinBanks(a, b) {
+  let j = 0, k = 0;
+  while (j + 1 < a.length || k + 1 < b.length) {
+    if (k + 1 === b.length ||
+        (j + 1 < a.length && i[a[j + 1] * 3 + 2] < i[b[k + 1] * 3 + 2])) {
+      t.push(a[j], a[j + 1], b[k]);
+      j++;
+    } else {
+      t.push(a[j], b[k + 1], b[k]);
+      k++;
     }
   }
+}
+let west = beachColumn(0);
+for (let col = 1; col < A.length; col++) {
+  const east = beachColumn(col);
+  joinBanks(west.sea, east.sea);
+  joinBanks(west.land, east.land);
+  for (let k = 1; k < west.rim.length; k++)
+    t.push(west.rim[k - 1], west.rim[k], east.rim[k],
+      west.rim[k - 1], east.rim[k], east.rim[k - 1]);
+  west = east;
+}
 // Fit the rendered verges to the centre-line grades of the original road mesh.
 // The height sampler and saved world coordinates remain unchanged.
 for (const [, width, points] of dA.roads) {

@@ -45,6 +45,12 @@ const extra = JSON.parse(read("src/additional-outlines.json"));
 
 const market = JSON.parse(read("src/market-outline.json"));
 const map = JSON.parse(read("dist/yenikoy-map.json"));
+const shore = JSON.parse(read("src/coast-corrections.json"));
+const coastalBuildings = JSON.parse(read("src/coastal-buildings.json"));
+Object.assign(map, shore);
+const mapJSON = JSON.stringify(map);
+fs.writeFileSync(path.join(__dirname, "dist/yenikoy-map.json"), mapJSON + "\n");
+const geography = replaceSection(page, "/* geography:start */", "/* geography:end */", mapJSON);
 const fixes = JSON.parse(read("src/outline-fixes.json"));
 function correctedOutlines(data, fixes) {
   return data.outlines
@@ -59,6 +65,8 @@ const records = [
   ...correctedOutlines(map, fixes).map((p) => [p, "Microsoft", "outline"]),
   [market, "approximation", "market"],
   ...extra.map((p, i) => [p, i < 3 ? "OpenStreetMap" : "Microsoft", "outline"]),
+  ...coastalBuildings.map(({ ring, ref, confidence }) =>
+    [ring, "Microsoft", "outline", { ref, confidence, heightSource: "estimated" }]),
 ];
 // Local equirectangular fit from matching 899 footprint centroids. No survey precision implied.
 const origin = [28.724667332224204, 41.32444207166938],
@@ -97,7 +105,24 @@ for (const [id, [ring]] of records.entries()) {
       }
   }
 }
-const features = records.map(([ring, source, kind], id) => {
+// Keep shared T-junctions identical when rounding exported coordinates.
+// Otherwise a point on a neighbour's straight wall can round into that wall.
+function exportRing(ring, id) {
+  const { west, east, north, south } = checked[id];
+  const nearby = checked.filter(b => b.id !== id && b.west <= east && b.east >= west &&
+    b.north <= south && b.south >= north).flatMap(b => b.ring.slice(1));
+  const out = [ring[0]];
+  for (let k = 1; k < ring.length; k++) {
+    const a = ring[k - 1], b = ring[k], dx = b[0] - a[0], dz = b[1] - a[1];
+    const along = p => ((p[0] - a[0]) * dx + (p[1] - a[1]) * dz) / (dx * dx + dz * dz);
+    const inner = nearby.filter(p => !orientation(a, b, p) && along(p) > 1e-7 && along(p) < 1 - 1e-7);
+    for (const p of inner.sort((p, q) => along(p) - along(q)))
+      if (p[0] !== out.at(-1)[0] || p[1] !== out.at(-1)[1]) out.push(p);
+    out.push(b);
+  }
+  return out;
+}
+const features = records.map(([ring, source, kind, details], id) => {
   const area = ring.slice(1).reduce((sum, [x, y], j) => sum + ring[j][0] * y - ring[j][1] * x, 0) / 2;
   if (
     !Number.isFinite(area) ||
@@ -106,12 +131,12 @@ const features = records.map(([ring, source, kind], id) => {
     ring[0].join() !== ring.at(-1).join()
   )
     throw Error("Geçersiz bina izi " + id);
-  const coordinates = ring.map((p) => p.map((v, k) => +(origin[k] + v / scale[k]).toFixed(8)));
+  const coordinates = exportRing(ring, id).map((p) => p.map((v, k) => +(origin[k] + v / scale[k]).toFixed(8)));
   if (area > 0) coordinates.reverse();
   return {
     type: "Feature",
     id,
-    properties: { source, kind, area_m2: +Math.abs(area).toFixed(2) },
+    properties: { source, kind, ...details, area_m2: +Math.abs(area).toFixed(2) },
     geometry: { type: "Polygon", coordinates: [coordinates] },
   };
 });
@@ -124,14 +149,14 @@ const collection = {
 fs.writeFileSync(path.join(__dirname, "dist/yenikoy-buildings.geojson"), JSON.stringify(collection) + "\n");
 console.log(features.length + " bina izi doğrulandı.");
 const buildings = replaceSection(
-  page,
+  geography,
   "/* buildings:start */",
   "/* buildings:end */",
   [
     correctedOutlines.toString(),
     "const outlineFixes=" + JSON.stringify(fixes) + ";",
     "const marketOutline=" + JSON.stringify(market) + ";",
-    "const additionalOutlines=" + JSON.stringify(extra) + ";",
+    "const additionalOutlines=" + JSON.stringify([...extra, ...coastalBuildings.map(b => b.ring)]) + ";",
     read("src/plans.js"),
     read("src/roof.js"),
     read("src/building-mesh.js"),

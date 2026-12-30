@@ -217,7 +217,7 @@ function drawCanvasGame(c, w, h) {
     coastal = Ve - coast < radius * 2 + 55;
   if (coastal) {
     const edge = [];
-    for (let i = Math.floor(ze - radius); i <= ze + radius + 2; i += 2) edge.push([i, Dt(i)]);
+    for (let i = Math.floor(ze - radius); i <= ze + radius + 2; i++) edge.push([i, Dt(i)]);
     const sea = (shift, color) => {
       path(
         [

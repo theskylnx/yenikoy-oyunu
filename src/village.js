@@ -68,6 +68,11 @@ function villageState() {
       melonUntil: Math.min(validTime(v.melonUntil), x.time + 65),
       plots: restorePlots(v.plots),
       swimBest: count(v.swimBest, 999999),
+      coastDay: count(v.coastDay, villageDay()),
+      coastMarks: count(v.coastMarks, 7),
+      coastLast: count(v.coastLast, villageDay()),
+      coastStreak: count(v.coastStreak, villageDay()),
+      coastWins: count(v.coastWins, villageDay()),
       stage: count(v.stage, 5),
       hearts: count(v.hearts, 99),
       pods: count(v.pods, 7),
@@ -258,6 +263,7 @@ function villageBook() {
       He("clock", "Köy saati", "Sun", "blue") +
       He("photo", "Kartpostal", "Camera", "blue") +
       "</div>" +
+      He("coastCard", coastSummary(), "Waves", "blue") +
       (people.every((p) => p.phase === "coffee") && v.teaDay !== villageDay()
         ? He("serve", "Çay servisi • Oyna", "Heart")
         : "<small>18.20’de kahvede çay servisi • Rekor " + v.bestTea + "/5</small>") +
@@ -296,6 +302,7 @@ function villageBook() {
     (key) => {
       if (key === "clock") return villageClock();
       if (key === "photo") return postcard();
+      if (key === "coastCard") return coastCard();
       if (key === "serve") {
         if (c0(-144, 683) > 7) travelVillage("coffee");
         return coffeeRound();
@@ -709,14 +716,21 @@ function yenikoyBeach() {
       He(
         "swim",
         "Şamandıra yarışı" +
-          (villageState().swimBest ? " · " + (villageState().swimBest / 10).toFixed(1) + " sn" : " · 24 m"),
+          (villageState().swimBest ? " · " + swimTime(villageState().swimBest) : " · 24 m"),
         "Waves",
         "blue",
       ) +
       He("shore", "Salih’in yanına git", "Fish") +
+      He("coastCard", coastSummary(), "Trophy", "blue") +
       He("pier", "Yeniköy Mendireği", "Anchor") +
       He("west", "Karaburun Plajı", "Waves", "blue"),
-    (k) => (k === "swim" ? beginSwim() : k === "shore" ? travelVillage(k) : k === "pier" ? e0(12) : Fc()),
+    (k) => {
+      if (k === "coastCard") return coastCard();
+      if (k === "swim") return beginSwim();
+      if (k === "shore") return travelVillage(k);
+      if (k === "pier") return e0(12);
+      Fc();
+    },
   );
 }
 Ze("village").onclick = villageBook;

@@ -35,7 +35,7 @@ Mayıs 2024 Street View görsel referansları [Özgürlük Caddesi](https://www.
 
 ## Kaynaklar ve sınırlar
 
-Görsel referanslar arasında [Sahil Caddesi panoraması](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.3263509,28.7223337) (Lika Tanıtım, Eylül 2023), [Özgürlük Caddesi panoraması](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.3179579,28.7225124) (Google Street View, Mayıs 2024) ve [Yeniköy uydu görünümü](https://www.google.com/maps/@?api=1&map_action=map&center=41.322,28.722&zoom=15&basemap=satellite) bulunuyor. Panorama ve Google uydu görselleri oyun paketine eklenmedi. Oyun 1.008 temel bina izi, yaklaşık market izi ve 42 ek iz ile Sentinel katmanını kullanıyor. Kat sayıları, çatı tipleri, balkonlar, sokak aydınlatması, bordürler ve plaj donanımı temsili. Sokak adları ve bina izleri güncel durumdan farklı olabilir.
+Görsel referanslar arasında [Sahil Caddesi panoraması](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.3263509,28.7223337) (Lika Tanıtım, Eylül 2023), [Özgürlük Caddesi panoraması](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.3179579,28.7225124) (Google Street View, Mayıs 2024) ve [Yeniköy uydu görünümü](https://www.google.com/maps/@?api=1&map_action=map&center=41.322,28.722&zoom=15&basemap=satellite) bulunuyor. Panorama ve Google uydu görselleri oyun paketine eklenmedi. Oyun 1.235 bina izi ile Sentinel katmanını kullanıyor. Bu sayıya yaklaşık market izi ve kıyı gerisindeki 191 yeni yapı dahil. Kat sayıları, çatı tipleri, balkonlar, sokak aydınlatması, bordürler ve plaj donanımı temsili. Sokak adları ve bina izleri güncel durumdan farklı olabilir.
 
 - Yayımlanmış üçüncü sürümün haritası kullanılır. Yol ve kıyı geometrisi © [OpenStreetMap katkıcıları](https://www.openstreetmap.org/copyright), ek bina izleri [Microsoft](https://github.com/microsoft/GlobalMLBuildingFootprints) (ODbL). Yükseklikler Copernicus DEM GLO-30. Modified Copernicus DEM data (2021). Contains modified Copernicus Sentinel data 2025 (22.07.2025).
 - [Ceylin Arslan, Yıkmak ve Yaratmak Arasında, Yeniköy Örneği](https://dergipark.org.tr/en/download/article-file/4415122#page=21) araka ve yerel üretimle ilgili saha verileri içerir. [İstanbul Üniversitesi tezindeki köy gözlemleri](https://nek.istanbul.edu.tr/ekos/TEZ/59701.pdf) kahve, incir reçeli ve düğün sahnelerine esin verdi.
@@ -43,15 +43,22 @@ Görsel referanslar arasında [Sahil Caddesi panoraması](https://www.google.com
 
 ## Bina verisi
 
-İki görünüm aynı 1.044 planı kullanır. Bir yatay oyun birimi bir metredir. [Binaları GeoJSON olarak aç](dist/yenikoy-buildings.geojson). Coğrafi dönüşüm 899 ortak bina merkezinden hesaplanmıştır. Metrekareler poligonun yatay alanını gösterir. Kadastro ölçümü değildir.
+İki görünüm aynı 1.235 planı kullanır. Bir yatay oyun birimi bir metredir. [Binaları GeoJSON olarak aç](dist/yenikoy-buildings.geojson). Coğrafi dönüşüm 899 ortak bina merkezinden hesaplanmıştır. Metrekareler poligonun yatay alanını gösterir. Kadastro ölçümü değildir.
 
 - src/additional-outlines.json içindeki ilk üç iz [OpenStreetMap](https://www.openstreetmap.org/copyright) katkıcılarından, devamındaki 39 iz [Microsoft Global ML Building Footprints](https://github.com/microsoft/GlobalMLBuildingFootprints) Türkiye 120323222 parçasından gelir. Yeni Microsoft verileri için [CDLA Permissive 2.0](dist/CDLA-Permissive-2.0.txt) geçerlidir.
 - Üst üste gelen, yolları kesen ve küçük boyutlu bazı adaylar dışarıda tutuldu. Bu kaynaklar Yeniköy sınırları içinde eksiksiz bir envanter sunmaz. Harita yakın çevreyi de kapsar.
 - src/plans.js çatı yönünü yapı sınırlarından, olası ana girişi yol yakınlığı ve cephe yönünden çıkarır. Veri setinde kat veya yükseklik bulunmadığında merkezdeki görsel tahminler, kalan yerlerde bina boyutlarına göre kurallar kullanılır. Çatı, kapı, renk ve pencere özellikleri modellenmiştir. Google görüntüleri paketlenmez.
 
-1.051 adaydan aynı yapıyı temsil ettiği tahmin edilen yedi örtüşen iz oyun katmanında elendi. Kalan 18 izin kesişen kısımları komşu sınıra kırpıldı. `src/outline-fixes.json` anahtarları ilk haritadaki sıra numaralarıdır. Ham harita korunur. Derleme sırasında yinelenen köşe kümeleri ve kesişen kenarlar denetlenir.
+İlk 1.051 adaydan aynı yapıyı temsil ettiği tahmin edilen yedi örtüşen iz oyun katmanında elendi. Kalan 18 izin kesişen kısımları komşu sınıra kırpıldı. `src/outline-fixes.json` anahtarları ilk haritadaki sıra numaralarıdır. İlk bina dizileri korunur. Derleme sırasında yinelenen köşe kümeleri ve kesişen kenarlar denetlenir.
+
+[Kıyı gerisindeki 191 yeni iz](src/coastal-buildings.json) Microsoft Global ML Building Footprints Türkiye verisinden seçildi. K-001 ile K-191 arasındaki kimlikler oyun içi kayıtlardır. Her iz kendi poligonunu ve kaynak güven puanını taşır. Puan binanın sınıflandırmasına aittir, konum hassasiyetini ölçmez. 24–1.400 m² aralığındaki adaylarda en az 0,82 güven puanı arandı. Mevcut yapılar, yollar, bisiklet hattı, rıhtım, çiftlik ve etkinlik alanları ile çakışma riski taşıyan adaylar elendi. Bu ek katman çoğunlukla Karaburun tarafında, kıyının 260 oyun metresine kadar güneyindeki bir kuşağı kapsar.
 
 ## Kıyı
+
+[Kıyı çizgisi ve 11 mendireğin ölçümleri](KIYI.md) · [Liman ve plaj yerleşim raporu](SAHIL-YAPILARI.md)
+
+**Sahil karnesi** için Köy hayatı menüsünü aç. Aynı oyun gününde Yeniköy’de üç şamandıra kapısından geç, mendirekte ve Karaburun Limanı’nda birer balık tut. Üç damga için 240 ₺ alırsın. Arka arkaya tamamladığın her üçüncü günde ödül 360 ₺ olur. Karnenin ilerlemesi ve kişisel yüzme rekorun 2D ve 3B’de aynı kayıtla sürer.
+
 
 [Belediyenin tesis tanıtımındaki](https://arnavutkoy.bel.tr/arnavutkoy/tesislerimiz/sosyal-tesisler/karaburun-liman-sosyal-tesisi) kat sayısı ve [OSM kıyı çizgisi](https://www.openstreetmap.org/way/696513097) referans alındı. Karaburun Limanı, mendirekler ve Sahil Caddesi harita koordinatlarını kullanır. [Arnavutköy Belediyesi 2022 faaliyet raporundaki liman görünümü](https://www.arnavutkoy.bel.tr/uploads/dokumanlar/88e9d4c50082c8ed1a9f3b0d1916122c64a.pdf#page=190) genel yerleşime referanstır. Tekne sayısı, palamarlar, balık kasaları, banklar ve pergolalar temsili oyun ayrıntılarıdır. Deniz rengi kıyıya uzaklığa göre değişir. Gerçek derinlik verisi kullanılmaz.
 

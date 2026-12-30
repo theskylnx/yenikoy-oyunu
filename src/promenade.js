@@ -1,6 +1,6 @@
 // Decorative stops sampled 7.45 m seaward of Sahil Caddesi's mapped axis.
-// Leave at least 4.5 m from other road edges, 6 m from the cycle track and
-// 4.6 m from building outlines. These are game props, not surveyed facilities.
+// The closest canopy edge is 2.19 m clear of the mapped carriageway.
+// These are game props, not surveyed facilities.
 const promenadeStops = [
   [-190.67, -220.42, 2.69218],
   [-291.72, -269.43, 2.68791],
@@ -33,8 +33,11 @@ function promenadeFurniture({ x, z, yaw, shade, roses }) {
   H(bin, 0xc4d4bc, 0, 0.74, 0, 0.29, 0.045, 0.29, 10);
   for (const side of [-1, 1]) {
     const u = side * 0.91;
-    S(group, iron, u, 0.15, 0.18, 0.085, 0.68, 0.085);
-    S(group, iron, u, 0.39, -0.22, 0.085, 1.22, 0.085);
+    for (const [v, top] of [[0.18, 0.49], [-0.22, 1]]) {
+      const y = ground(u, v), base = y - 0.24;
+      S(group, iron, u, (top + base) / 2, v, 0.085, top - base, 0.085);
+      S(group, 0x616867, u, y + 0.012, v, 0.17, 0.047, 0.15);
+    }
     S(group, iron, u, 0.65, 0, 0.085, 0.07, 0.59);
     S(group, iron, u, 0.53, 0.21, 0.065, 0.28, 0.065);
     S(group, iron, u, 0.405, 0, 0.09, 0.06, 0.58);
@@ -71,8 +74,10 @@ function promenadeFurniture({ x, z, yaw, shade, roses }) {
       for (const end of [-1, 1]) {
         const u = side * 1.54,
           v = end * 0.88;
-        S(group, timber, u, 0.86, v, 0.14, 2.97, 0.14);
-        S(group, green, u, 0.04, v, 0.185, 0.72, 0.185);
+        const y = ground(u, v);
+        S(group, timber, u, (2.36 + y) / 2, v, 0.14, 2.36 - y, 0.14);
+        S(group, green, u, y + 0.04, v, 0.185, 0.72, 0.185);
+        S(group, 0x949084, u, y - 0.04, v, 0.34, 0.27, 0.34);
         st(group, timber, [u, 1.82, v], [u - 0.45 * side, 2.27, v], 0.069, 4);
       }
     }

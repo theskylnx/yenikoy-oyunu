@@ -8,14 +8,19 @@ const laneX = 3,
   swimShore = Dt(laneX);
 const swimDistances = [10, 17, 24];
 function beginSwim() {
+  if (zA || busRide || (XA && i2(wi) === false)) return;
   e0(4);
   Ft = 0;
   _A = 0.13;
   ze = laneX;
   Ve = swimShore + 1;
   swimRun = { player: x, step: 0, started: null };
-  Yt("İleri yüz • Üç sarı kapıdan geç", 2800);
+  const best = villageState().swimBest;
+  Yt("Üç sarı kapıdan geç" + (best ? " • Rekor " + swimTime(best) : " • İleri yüz"), 2800);
   Ii();
+}
+function swimTime(tenths) {
+  return (tenths / 10).toFixed(1).replace(".", ",") + " sn";
 }
 function swimTick(dt) {
   if (VA) swimPhase += dt * (kr > 0.05 ? 4.8 : 1.75);
@@ -45,11 +50,20 @@ function swimTick(dt) {
   }
   const elapsed = Math.max(1, Math.round((x.time - run.started) * 10));
   const v = villageState(),
-    pb = !v.swimBest || elapsed < v.swimBest;
+    previous = v.swimBest,
+    pb = !previous || elapsed < previous;
   if (pb) v.swimBest = elapsed;
   swimRun = null;
-  hs(pb ? 140 : 65);
-  Yt((pb ? "Yeni rekor! " : "Parkur tamam! ") + (elapsed / 10).toFixed(1) + " sn • Kıyıya dön", 4100);
+  const firstToday = !(coastProgress().marks & 1);
+  const bonus = coastStamp(1);
+  // Replays improve the record; only the first finish of the day pays.
+  const pay = firstToday ? (pb ? 140 : 65) : 0;
+  if (pay + bonus) hs(pay + bonus);
+  const result = (pb ? "Rekor! " : "") + swimTime(elapsed);
+  const note = bonus ? "Karne +" + bonus + " ₺"
+    : firstToday ? "Karne " + coastProgress().completed + "/3"
+    : elapsed === previous ? "Rekora eşit" : (pb ? "−" : "+") + swimTime(Math.abs(elapsed - previous));
+  Yt(result + " • " + note + " • Kıyıya dön", 4600);
   $A();
 }
 function swimHint() {

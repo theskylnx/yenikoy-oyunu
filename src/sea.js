@@ -17,6 +17,64 @@ const biteLength = 2.35;
 const pullBonus = (elapsed) => (elapsed <= 0.7 ? 30 : elapsed <= 1.45 ? 15 : 0);
 const fishPeriod = () => Math.floor((x.time % 720) / 240);
 const fishSpot = () => (SP(ze, Ve) === 2 ? 5 : 4);
+// One bit per completed activity, independent of inventory and season resets.
+// Only a real catch or a completed swim can stamp the card.
+const coastActivities = [
+  [1, "Yeniköy Sahili", "24 metrelik yarışta üç kapıdan geç.", "Waves", beginSwim],
+  [2, "Yeniköy Mendireği", "Mendirekte bir balık tut.", "Fish", () => e0(12)],
+  [4, "Karaburun Limanı", "Limanda bir balık tut.", "Anchor", () => e0(13)],
+];
+function coastProgress() {
+  const v = villageState(), day = villageDay();
+  const marks = v.coastLast === day ? 7 : v.coastDay === day ? v.coastMarks : 0;
+  const completed = coastActivities.filter(([bit]) => marks & bit).length;
+  const streak = v.coastLast >= day - 1 ? v.coastStreak : 0;
+  const target = marks === 7 ? streak : streak + 1;
+  return { day, marks, completed, streak, prize: target && target % 3 === 0 ? 360 : 240 };
+}
+function coastSummary() {
+  const { completed, prize } = coastProgress();
+  return "Sahil karnesi · " + completed + "/3 · " + (completed === 3 ? "✓ " : "") + prize + " ₺";
+}
+function coastStamp(bit) {
+  const v = villageState(), { day, marks, streak, prize } = coastProgress();
+  if (marks & bit) return 0;
+  v.coastDay = day;
+  v.coastMarks = marks | bit;
+  if (v.coastMarks !== 7) return 0;
+  v.coastLast = day;
+  v.coastStreak = streak + 1;
+  v.coastWins++;
+  // Caller pays and saves together with the underlying swim or catch.
+  return prize;
+}
+function coastCard() {
+  const { day, marks, completed, streak, prize } = coastProgress();
+  const v = villageState();
+  wA(
+    "Sahil karnesi",
+    '<div class="v-cover"><small>' + day + ". GÜN · " + completed + "/3 DAMGA</small><h2>" +
+      (completed === 3 ? "+" + prize + " ₺ kazandın!" : "Bugünkü ödül " + prize + " ₺") +
+      "</h2><p>" + (completed === 3
+        ? "Yarın yeni bir karneyle devam et. Bugün rekorunu geliştirebilirsin."
+        : "Aynı gün içinde üçünü de tamamla. Sırayı sen seç. Balıklar sepetinde kalır.") + "</p></div>" +
+      coastActivities.map(([bit, title, goal, icon], i) =>
+        qt(
+          (marks & bit ? "✓ " : "") + title,
+          bit === 1 && v.swimBest ? goal + " Rekor " + swimTime(v.swimBest) : goal,
+          He("activity" + i, marks & bit ? "Tekrar" : "Git", icon, marks & bit ? "blue" : ""),
+        )
+      ).join("") +
+      qt("Üst üste " + streak + " gün · Toplam " + v.coastWins + " karne",
+        "Serinin her üçüncü gününde 120 ₺ ek ödül. Yeni gün 08.00’de başlar.") +
+      He("book", "Köy hayatı", "NotebookTabs", "blue") +
+      "<small>Günün ilk yüzme yarışı ayrıca 65 ₺ kazandırır. İlk yarışta rekor kırarsan 140 ₺ alırsın.</small>",
+    (key) => {
+      if (key === "book") return villageBook();
+      if (key.startsWith("activity")) coastActivities[Number(key.slice(8))]?.[4]();
+    },
+  );
+}
 let castDuration = 0;
 function fishOdds() {
   return yu.map(
@@ -143,6 +201,9 @@ function bc() {
   x.allCaught = (x.allCaught || 0) + 1;
   x.fish++;
   x.fishValue += value + extra;
+  const spot = SP(ze, Ve);
+  const prize = spot ? coastStamp(spot === 2 ? 4 : 2) : 0;
+  if (prize) hs(prize);
   Bi();
   Ii();
   wA(
@@ -164,10 +225,13 @@ function bc() {
           : "İlk 0,70 saniyede çekersen %30 prim kazanırsın.",
       ) +
       qt("Balık sepeti", x.fish + " balık • " + Fo(x.fishValue) + " ₺") +
+      (prize ? '<div class="v-note">Üç damga tamam! +' + prize + " ₺ hesabına eklendi.</div>" : "") +
       He("again", "Tekrar olta at", "Fish") +
+      He("coastCard", coastSummary(), "Trophy", "blue") +
       He("sell", "Çiftlik defterini aç", "NotebookTabs", "blue") +
       He("ok", "Kıyıda kal", "Anchor", "blue"),
     (s) => {
+      if (s === "coastCard") return coastCard();
       if (s === "sell") return Yo();
       (t0(), s === "again" && bc());
     },
@@ -189,6 +253,7 @@ function ku() {
       ". Şamandıra batınca Çek’e dokun veya E’ye bas. İlk 0,70 saniyede %30, 1,45 saniyeye kadar %15 prim alırsın. Sonrasında 2,35 saniye dolana kadar çekebilirsin.</p>" +
       He(12, "Yeniköy Mendireği", "Fish") +
       He(13, "Karaburun Limanı", "Anchor", "blue") +
+      He("coastCard", coastSummary(), "Trophy", "blue") +
       yu
         .map(([name, , , , pier, port, period], i) =>
           qt(
@@ -200,7 +265,7 @@ function ku() {
         )
         .join("") +
       "<small>Oyun içi tür dağılımı ve saatler kurgusaldır. Gerçek avlanma izinleri, yerleri veya mevsimleri için rehber değildir.</small>",
-    (i) => e0(+i),
+    (i) => i === "coastCard" ? coastCard() : e0(+i),
   );
 }
 function Hv() {

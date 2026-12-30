@@ -39,6 +39,8 @@ function harborLayout() {
       }
     }
   });
+  // Match K6: the higher-precision breakwaters have one fewer rock.
+  for (let i = 0; i < 4; i++) random();
   for (let i = 0; i < 23; i++) {
     let [u, v, yaw, size] =
       i === 22
@@ -52,15 +54,19 @@ function harborLayout() {
     if (!flatMode) size = Y6[i].scale.x;
     const color =
       "#" + [1666483, 14501430, 2327945, 4286614][(i > 20 ? i - 21 : i) % 4].toString(16).padStart(6, "0");
-    const a = u - 3.54 * size * Math.sin(yaw),
-      b = v - 3.54 * size * Math.cos(yaw);
+    // Attach to the stern rail of each I4 hull, not the air above its deck.
+    const side = (i % 2 ? 1 : -1) * (1.62 - 0.016 * 16 - 0.073);
+    const a = u + size * (side * Math.cos(yaw) - 3.54 * Math.sin(yaw)),
+      b = v + size * (-side * Math.sin(yaw) - 3.54 * Math.cos(yaw));
     if (i < 21) {
+      // Keep the northern bollards on the actual quay, including their bases.
+      const [x0, z0] = dA.quay[28], [x1, z1] = dA.quay[29];
       const [p, q] =
         i < 10
           ? posts.reduce((best, pt) =>
               Math.hypot(pt[0] - a, pt[1] - b) < Math.hypot(best[0] - a, best[1] - b) ? pt : best,
             )
-          : [a, -2301 + ((a + 3366) * 23) / 149];
+          : [a, z0 + ((a - x0) * (z1 - z0)) / (x1 - x0) - 0.28];
       if (i >= 10) posts.push([p, q]);
       rigs.push({ a, b, p, q, size });
     }
@@ -77,6 +83,8 @@ const dockGear = [
   [-3316, -2295.6],
   [-3277, -2289.5],
 ];
+// The west wall narrows at the last light. Match the setback in the base mesh.
+const quayLights = Array.from({ length: 6 }, (_, i) => [i === 5 ? -3417.4 : -3416, -2101 - i * 25]);
 function drawHarbor(time) {
   const here = ze < -3000 && ze > -3700 && Ve < -1820 && Ve > -2600;
   if (harborScene) harborScene.root.visible = here;
@@ -88,7 +96,12 @@ function drawHarbor(time) {
       black = 0x303e47,
       ivory = 0xffefca;
     const lamps = new Ie.MeshBasicMaterial({ color: 0xffdf93 });
-    for (let j = 0; j < 6; j++) S(root, lamps, -3414.8, 8.09, -2101 - j * 25, 0.71, 0.061, 0.31);
+    for (const [u, v] of quayLights) {
+      S(root, lamps, u + 1.2, 8.09, v, 0.71, 0.061, 0.31);
+      H(solid, black, u, 1.89, v, 0.208, 0.14, 0.25);
+      H(solid, 0x47555b, u, 2.2, v, 0.126, 0.52, 0.166);
+      H(solid, 0xecc04f, u, 2.37, v, 0.14, 0.063, 0.145);
+    }
     for (const [u, v] of dockGear) {
       const g = ce(solid, u, 1.82, v, u < -3400 ? Math.PI / 2 : -0.153);
       H(g, black, 0, 0.78, 0, 0.045, 1.6);
@@ -182,6 +195,29 @@ function drawHarbor(time) {
         }
       }
     }
+    // Tahlisiye Cad. No 4. The municipal listing confirms three storeys
+    // and a restaurant. Terrace fittings are illustrative, not measured.
+    for (const side of [-1, 1]) {
+      for (const v of [-6.79, 6.79]) {
+        S(upper, 0x364851, side * 13.18, 4.03, v, 3.02, 0.07, 0.071);
+        for (let j = 0; j < 4; j++)
+          H(upper, 0x364851, side * (11.78 + j * 0.92), 3.52, v, 0.036, 1.05);
+      }
+      S(upper, 0x364851, side * 14.56, 4.03, 0, 0.065, 0.07, 13.62);
+      for (let j = -5; j <= 5; j++)
+        H(upper, 0x364851, side * 14.56, 3.52, j * 1.35, 0.036, 1.05);
+      for (let j = -2; j <= 2; j++) {
+        const u = side * 13, v = j * 2.76;
+        for (const d of [-1, 1]) {
+          S(upper, 0x8f5c42, u, 3.58, v + 0.87 * d, 0.51, 0.089, 0.47);
+          S(upper, 0xb87c48, u, 3.88, v + 1.08 * d, 0.5, 0.58, 0.065);
+          H(upper, black, u, 3.35, v + 0.87 * d, 0.047, 0.43);
+          H(upper, black, u, 3.09, v + 0.87 * d, 0.224, 0.094);
+        }
+        H(upper, 0xaf513d, u, 4.065, v, 0.075, 0.172, 0.049);
+        C5(upper, hv, 0x477549, u, 4.165, v, 0.119, 0.105, 0.119);
+      }
+    }
     At(solid);
     const vertex = new we(new Float32Array(rigs.length * 9 * 3), 3),
       geo = new lt();
@@ -198,7 +234,7 @@ function drawHarbor(time) {
   const { vertex, lamps } = harborScene;
   lamps.color.setHex(x.time % 720 > 560 ? 0xffe1a0 : 0xe5e3dc);
   rigs.forEach(({ p, q, a, b, size }, j) => {
-    const end = 1.37 * size + 0.11 * Math.sin(time + j);
+    const end = 1.31 * size + 0.11 * Math.sin(time + j);
     for (let i = 0; i <= 8; i++) {
       const t = i / 8;
       vertex.setXYZ(
@@ -266,11 +302,11 @@ function paintHarbor({ c, near, at, box, oval, path, shadow, label, time }) {
         oval(-1, 0, 0.38, 0.38, "#bd9059");
         oval(-1, 0, 0.16, 0.16, ink);
       });
-  for (let j = 0; j < 6; j++) {
-    const v = -2101 - j * 25;
-    if (x.time % 720 > 560) oval(-3414.8, v, 2, 2, "#ffdc7750");
-    box(-3415.4, v, 1.6, 0.18, ink);
-    box(-3414.8, v, 0.73, 0.28, "#ffe5a4");
+  for (const [u, v] of quayLights) {
+    if (x.time % 720 > 560) oval(u + 1.2, v, 2, 2, "#ffdc7750");
+    oval(u, v, 0.25, 0.25, ink);
+    box(u + 0.71, v, 1.58, 0.18, ink);
+    box(u + 1.2, v, 0.73, 0.28, "#ffe5a4");
   }
   for (const [u, v, color] of [
     [-3157, -2091, "#cf322c"],
@@ -287,6 +323,15 @@ function paintHarbor({ c, near, at, box, oval, path, shadow, label, time }) {
   if (near(-3449, -2253, 17)) {
     at(-3449, -2253, -1.19, () => {
       box(0, 0, 29.3, 14, "#d7c2ae");
+      for (const side of [-1, 1]) {
+        box(side * 14.56, 0, 0.1, 13.6, ink);
+        for (let j = -2; j <= 2; j++) {
+          const u = side * 13, v = j * 2.76;
+          for (const d of [-1, 1]) box(u, v + d * 0.87, 0.51, 0.47, "#8f5c42");
+          oval(u, v, 0.53, 0.53, paper);
+          oval(u, v, 0.12, 0.12, "#477549");
+        }
+      }
       box(0, 0, 24, 16, ink);
       box(0, -1.3, 22.8, 12.4, "#8b8275");
       box(0, -1.5, 20.86, 11.15, "#384243");

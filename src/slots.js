@@ -50,9 +50,27 @@ function restorePosition(last) {
     b0 = last.tz;
     if (Number.isFinite(last.tyaw)) u0 = last.tyaw;
   }
-  if (!valid(last.x, last.z)) return;
-  ze = last.x;
-  Ve = last.z;
+  // Older saves may be inside a newly mapped building. Stay in the same
+  // neighbourhood and place the player on dry, unobstructed ground.
+  if (!valid(last.x, last.z) || (last.driving && NP(last.x, last.z, 1.25))) {
+    if (!Number.isFinite(last.x) || !Number.isFinite(last.z) || !NP(last.x, last.z, last.driving ? 1.25 : 0.38)) return;
+    let found = false;
+    for (let radius = 1; radius <= 45 && !found; radius++) {
+      for (let j = 0; j < 32; j++) {
+        const angle = j * Math.PI / 16;
+        const px = last.x + radius * Math.sin(angle), pz = last.z + radius * Math.cos(angle);
+        if (!valid(px, pz) || pz < Dt(px) + 2 || NP(px, pz, 1.5) || X4(px, pz)) continue;
+        ze = px;
+        Ve = pz;
+        found = true;
+        break;
+      }
+    }
+    if (!found) return;
+  } else {
+    ze = last.x;
+    Ve = last.z;
+  }
   Ft = Number.isFinite(last.yaw) ? last.yaw : 0;
   ri = Number.isFinite(last.energy) ? wt(last.energy, 0, 100) : 100;
   VA = !di(ze, Ve) && Ve < Dt(ze) - 6.4;

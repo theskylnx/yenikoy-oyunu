@@ -63,12 +63,22 @@ function beachTile(k) {
     const u = k * 36 + rand() * 36,
       v = Dt(u) + 24 + rand() * 4.5;
     if (Math.abs(u) < 3 || NP(u, v, 1.6) || di(u, v) || beachRoad(u, v)) continue;
-    for (let l = 0; l < 3; l++) grass.push([u + rand() * 1.3, v + rand() * 0.95, 0.28 + rand() * 0.48]);
+    for (let l = 0; l < 3; l++) {
+      const x = u + rand() * 1.3, z = v + rand() * 0.95, h = 0.28 + rand() * 0.48;
+      // Check the actual tuft, not just its cluster centre. Keep the 15
+      // beach benches, promenade planters and the jetty surfaces free.
+      const seatX = 14 * Math.round(x / 14);
+      if (Math.abs(seatX) <= 98 && Math.abs(x - seatX) < 1.85 &&
+          Math.abs(z - Dt(seatX) - 24) < 1.15) continue;
+      if (promenadeStops.some((p) => Math.hypot(p.x - x, p.z - z) < 3.8)) continue;
+      if (di(x, z) || NP(x, z, 0.65) || beachRoad(x, z)) continue;
+      grass.push([x, z, h]);
+    }
   }
   for (let j = 0; j < 35; j++) {
     const u = k * 36 + rand() * 36;
     const v = Dt(u) + 2.3 + 0.58 * Math.sin(u * 0.82) + rand() * 0.8;
-    if (!di(u, v)) pebbles.push([u, v, 0.037 + rand() * 0.097]);
+    if (!di(u, v) && !beachRoad(u, v)) pebbles.push([u, v, 0.037 + rand() * 0.097]);
   }
   const tile = { grass, pebbles };
   beachTiles.set(k, tile);
