@@ -69,12 +69,14 @@ function restorePosition(last) {
 }
 function i2(i, e = !1) {
   if (![1, 2, 3].includes(i)) return false;
-  let t = e ? null : $4(i);
+  let t = e ? null : $4(i, true);
+  if (e) saveBaseline.set(i, null);
   if (t === false) {
     xu();
     return false;
   }
   resetSession();
+  xc = !pendingSaves.has(i);
   ((wi = i), (XA = !1), _6());
   ((x = { ...JSON.parse(du), ...t, ...Uu() }),
     villageState(),
@@ -87,7 +89,7 @@ function i2(i, e = !1) {
     $P(),
     oA(520),
     Bi(),
-    t || Yt("Köy hayatı • Emine bostanda seni bekliyor", 3500));
+    t || !xc || Yt("İlk karpuzunu topla • Sonra Köy hayatı’ndan Emine’yi bul", 4400));
 }
 function xu() {
   wA(
@@ -95,6 +97,9 @@ function xu() {
     [1, 2, 3]
       .map((i) => {
         let e = $4(i);
+        if (e === false && inaccessibleSlots.has(i))
+          return qt("Çiftlik " + i, "Depolama izni yok. Eski kayıt korunur. Çıkmadan JSON yedeği al.",
+            He("temp" + i, "Geçici oyna", "House", "blue"));
         if (e === false)
           return qt("Çiftlik " + i, "Kayıt okunamadı. Veriler korundu.", He("r" + i, "Sil", "", "blue"));
         return qt(
@@ -118,6 +123,7 @@ function xu() {
       He("backup", "Kayıt taşı · JSON", "FolderOpen", "blue") +
       "<small>Otomatik kayıt bu cihazdaki tarayıcıda tutulur. Tarayıcı verilerini silmek kayıtları da siler.</small>",
     (i) => {
+      if (i.startsWith("temp")) return i2(+i.slice(4), true);
       if (i === "backup") return backupMenu(xu);
       i[0] === "r"
         ? wA(
@@ -132,6 +138,7 @@ function xu() {
                 try {
                   localStorage.removeItem(Rc(i[1]));
                   pendingSaves.delete(+i[1]);
+                  saveBaseline.delete(+i[1]);
                   Kc();
                 } catch {
                   Yt("Kayıt silinemedi. Tarayıcı izinlerini kontrol et.");

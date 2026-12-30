@@ -108,7 +108,7 @@ function backupMenu(back = xu, note = "") {
         .map((i) => {
           const data = $4(i);
           return qt(
-            "Çiftlik " + i,
+            "Çiftlik " + i + (pendingSaves.has(i) ? " · Yalnızca bu oturumda" : ""),
             data ? backupSummary(data) : data === false ? "Okunamıyor • Korundu" : "Boş kayıt",
             He("export" + i, "İndir", "", "blue", !data),
           );

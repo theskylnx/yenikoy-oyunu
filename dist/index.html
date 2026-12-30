@@ -5389,6 +5389,29 @@ var aA = 0,
   Rc = (i) => "yenikoy_save_" + i;
 
 const pendingSaves = new Map();
+// The last value actually opened or written by this session. A second tab
+// or a previously inaccessible slot may have a newer farm.
+const saveBaseline = new Map(), inaccessibleSlots = new Set();
+function persistFarm(slot) {
+  const raw = pendingSaves.get(slot);
+  if (!raw) return true;
+  try {
+    const current = localStorage.getItem(Rc(slot));
+    if (current !== (saveBaseline.get(slot) ?? null) && current !== raw) return false;
+    localStorage.setItem(Rc(slot), raw);
+    saveBaseline.set(slot, raw);
+    pendingSaves.delete(slot);
+    inaccessibleSlots.delete(slot);
+    return true;
+  } catch {
+    return false;
+  }
+}
+function flushFarms() {
+  for (const slot of pendingSaves.keys()) persistFarm(slot);
+  xc = !pendingSaves.has(wi);
+  return pendingSaves.size === 0;
+}
 function validCount(n, fallback = 0, max = Number.MAX_SAFE_INTEGER) {
   return Number.isSafeInteger(n) && n >= 0 && n <= max ? n : fallback;
 }
@@ -5406,7 +5429,10 @@ function readProgress(raw) {
   const saved = JSON.parse(raw);
   if (!saved || typeof saved !== "object" || Array.isArray(saved)) return false;
   const data = JSON.parse(du);
-  if (!Object.keys(data).some((key) => Object.prototype.hasOwnProperty.call(saved, key))) return false;
+  const progress = Object.keys(data).some((key) =>
+    key !== "weather" && typeof data[key] === "number" &&
+    Number.isFinite(saved[key]) && saved[key] >= 0 && saved[key] <= Number.MAX_SAFE_INTEGER);
+  if (!progress) return false;
   for (const key in data) {
     if (typeof data[key] === "number") data[key] = validCount(saved[key], data[key]);
   }
@@ -5460,13 +5486,17 @@ function readProgress(raw) {
   return Object.assign(data, saveSettings(saved, data));
 }
 // null means unused. false means unreadable and must never trigger a new autosave.
-function $4(i) {
+function $4(i, opening = false) {
   let raw = pendingSaves.get(i);
   if (!raw) {
     try {
       raw = localStorage.getItem(Rc(i));
+      inaccessibleSlots.delete(i);
+      if (opening) saveBaseline.set(i, raw);
     } catch {
-      return null;
+      inaccessibleSlots.add(i);
+      if (opening) saveBaseline.set(i, null);
+      return false;
     }
   }
   if (raw === null) return null;
@@ -5499,10 +5529,13 @@ function $A() {
       };
       const raw = JSON.stringify({ ...x, last, stamp: Date.now() });
       pendingSaves.set(wi, raw);
-      localStorage.setItem(Rc(wi), raw);
-      pendingSaves.delete(wi);
-      localStorage.setItem("yenikoy_slot", wi);
+      if (!persistFarm(wi)) {
+        if (xc) Yt("Kayıt yalnızca bu oturumda. Ayarlardan JSON yedeği al.", 5000);
+        xc = false;
+        return;
+      }
       xc = true;
+      localStorage.setItem("yenikoy_slot", wi);
     }
     localStorage.setItem("yenikoy_settings", JSON.stringify(Uu()));
   } catch {
@@ -7216,6 +7249,7 @@ function villageState() {
       rounds: count(v.rounds, 999999),
       bestTea: count(v.bestTea, 5),
       following: v.following === true,
+      guideDismissed: v.guideDismissed === true,
     };
   }
   return x.village;
@@ -7287,6 +7321,12 @@ const streets = dA.roads.flatMap(([rawName, width, path]) =>
 );
 let checkStreetAt = 0,
   streetName = "";
+function guideFirstHarvest(count) {
+  const v = villageState();
+  if (x.picked !== count || v.stage !== 0 || v.pods || v.following || v.guideDismissed) return;
+  v.following = true;
+  Yt("İlk hasat! Köy hayatı okunu izle veya dokunup Emine’ye git.", 4500);
+}
 function updateVillageHud() {
   const v = villageState(),
     stop = currentStop(),
@@ -7296,9 +7336,12 @@ function updateVillageHud() {
   let label = v.stage === 5 ? (v.served === villageDay() ? "Gün tamam" : "Günün işi") : p.person;
   if (v.following) {
     const metres = Math.round(c0(p.x, p.z));
-    label = metres <= 5 ? "Konuş" : metres + " m";
+    const canTalk = nearbyVillager() === stop && !bt && !PA && !VA && !aA;
+    label = canTalk ? "Konuş" : metres + " m";
+    button.setAttribute("aria-label", "Köy hayatı · " + p.person + " · " + p.label + " · " + label);
     button.style.setProperty("--bearing", Ft - Math.atan2(ze - p.x, Ve - p.z) + "rad");
   }
+  if (!v.following) button.removeAttribute("aria-label");
   button.classList.toggle("following", v.following);
   if (hint.textContent !== label) hint.textContent = label;
   if (rA >= checkStreetAt || checkStreetAt - rA > 0.4 || !kr) {
@@ -7359,7 +7402,10 @@ function villageBook() {
         ? "Meydanı gez veya sabah yeni bir işe uyan."
         : done
           ? p.person + " senden " + order.label + " bekliyor."
-          : "Düğün için elden ele bir sofra kur. " + p.person + " seni bekliyor.") +
+          : stop === 0
+            ? "Düğün pilavına araka lazım. Emine’yi bul ve üç yeşil arakayı ayıkla. " +
+              target.label + " · " + Math.round(c0(target.x, target.z)) + " m"
+            : "Düğün için elden ele bir sofra kur. " + p.person + " seni bekliyor.") +
       "</p></div>" +
       (!today
         ? He(
@@ -7422,6 +7468,7 @@ function villageBook() {
       }
       if (key === "track") {
         v.following = !v.following;
+        if (!v.following) v.guideDismissed = true;
         t0();
         return;
       }
@@ -10834,10 +10881,10 @@ function A2() {
       if (i === "backup") return backupMenu(A2);
       if (i === "mode") {
         $A();
-        if (!xc && !XA) {
-          t0();
-          Yt("Kalıcı kayıt olmadan mod değiştirilemez.");
-          return;
+        if (!flushFarms()) {
+          const slots = [...pendingSaves.keys()].join(", ");
+          return backupMenu(A2, "Görüntü modu değişmedi. Cihaza yazılamayan çiftlikler (" +
+            slots + ") için aşağıdan JSON yedeği al. Depolama sorunu çözülünce yeniden dene.");
         }
         const url = new URL(location.href);
         if (flatMode) url.searchParams.delete("mode");
@@ -11154,6 +11201,7 @@ function Yc(i) {
   let e = 67 + Mt(103 * (((13 * i) % 17) / 17)) + Mt(10 * Math.random());
   ((x.crop[i] = x.time + 70 - x.skill * 10),
     x.picked++,
+    guideFirstHarvest(1),
     x.mel++,
     (x.weights[e] = (x.weights[e] || 0) + 1),
     (x.best = sA(x.best, e)),
@@ -12164,6 +12212,7 @@ function workPlot(i, key) {
     s.cycles++;
     if (id === 0) {
       x.picked += n;
+      guideFirstHarvest(n);
       x.mel += n;
       for (let j = 0; j < n; j++) {
         const w = 76 + Math.floor(Math.random() * 106);
@@ -12843,7 +12892,7 @@ function backupMenu(back = xu, note = "") {
         .map((i) => {
           const data = $4(i);
           return qt(
-            "Çiftlik " + i,
+            "Çiftlik " + i + (pendingSaves.has(i) ? " · Yalnızca bu oturumda" : ""),
             data ? backupSummary(data) : data === false ? "Okunamıyor • Korundu" : "Boş kayıt",
             He("export" + i, "İndir", "", "blue", !data),
           );
@@ -12920,7 +12969,7 @@ function backupMenu(back = xu, note = "") {
 let tourActive = false, tourStart, tourIndex;
 const postcards = [
   ["Yeniköy Meydanı", "Camiden çıkınca kahveye uğra. Akşam köylüler burada buluşuyor.", -146.6, 688.6, -.482, -.28, 115],
-  ["Karpuz tarlası", "Sabah topladığın karpuzu dilimle, ilk dilimi sen ye.", 0, 0, 0, .15, 220],
+  ["Karpuz tarlası", "Yeniköy Karpuz Festivali’nde en ağır karpuz yarışır. İrisini ayır, birini de dilimleyip ye.", 0, 0, 0, .15, 220],
   ["Karaburun Limanı", "Oltanı al, mendirekte bir yer seç. Balık vurunca hemen çek.", -3417.5, -2179, -1.38, .14, 390],
   ["Yeniköy sahili", "Kumdan suya doğru yürü. Şamandıraların arasında yüzme turu seni bekliyor.", 19, Dt(19)+6, 1.26, .03, 505],
   ["Karadeniz’de gün batımı", "Yeniköy’de bir gün bitti. Şimdi kendi hikâyeni başlat.", -112, Dt(-112)+1.5, 1.3, -.17, 689],
@@ -13038,12 +13087,14 @@ function restorePosition(last) {
 }
 function i2(i, e = !1) {
   if (![1, 2, 3].includes(i)) return false;
-  let t = e ? null : $4(i);
+  let t = e ? null : $4(i, true);
+  if (e) saveBaseline.set(i, null);
   if (t === false) {
     xu();
     return false;
   }
   resetSession();
+  xc = !pendingSaves.has(i);
   ((wi = i), (XA = !1), _6());
   ((x = { ...JSON.parse(du), ...t, ...Uu() }),
     villageState(),
@@ -13056,7 +13107,7 @@ function i2(i, e = !1) {
     $P(),
     oA(520),
     Bi(),
-    t || Yt("Köy hayatı • Emine bostanda seni bekliyor", 3500));
+    t || !xc || Yt("İlk karpuzunu topla • Sonra Köy hayatı’ndan Emine’yi bul", 4400));
 }
 function xu() {
   wA(
@@ -13064,6 +13115,9 @@ function xu() {
     [1, 2, 3]
       .map((i) => {
         let e = $4(i);
+        if (e === false && inaccessibleSlots.has(i))
+          return qt("Çiftlik " + i, "Depolama izni yok. Eski kayıt korunur. Çıkmadan JSON yedeği al.",
+            He("temp" + i, "Geçici oyna", "House", "blue"));
         if (e === false)
           return qt("Çiftlik " + i, "Kayıt okunamadı. Veriler korundu.", He("r" + i, "Sil", "", "blue"));
         return qt(
@@ -13087,6 +13141,7 @@ function xu() {
       He("backup", "Kayıt taşı · JSON", "FolderOpen", "blue") +
       "<small>Otomatik kayıt bu cihazdaki tarayıcıda tutulur. Tarayıcı verilerini silmek kayıtları da siler.</small>",
     (i) => {
+      if (i.startsWith("temp")) return i2(+i.slice(4), true);
       if (i === "backup") return backupMenu(xu);
       i[0] === "r"
         ? wA(
@@ -13101,6 +13156,7 @@ function xu() {
                 try {
                   localStorage.removeItem(Rc(i[1]));
                   pendingSaves.delete(+i[1]);
+                  saveBaseline.delete(+i[1]);
                   Kc();
                 } catch {
                   Yt("Kayıt silinemedi. Tarayıcı izinlerini kontrol et.");

@@ -1,7 +1,7 @@
 let tourActive = false, tourStart, tourIndex;
 const postcards = [
   ["Yeniköy Meydanı", "Camiden çıkınca kahveye uğra. Akşam köylüler burada buluşuyor.", -146.6, 688.6, -.482, -.28, 115],
-  ["Karpuz tarlası", "Sabah topladığın karpuzu dilimle, ilk dilimi sen ye.", 0, 0, 0, .15, 220],
+  ["Karpuz tarlası", "Yeniköy Karpuz Festivali’nde en ağır karpuz yarışır. İrisini ayır, birini de dilimleyip ye.", 0, 0, 0, .15, 220],
   ["Karaburun Limanı", "Oltanı al, mendirekte bir yer seç. Balık vurunca hemen çek.", -3417.5, -2179, -1.38, .14, 390],
   ["Yeniköy sahili", "Kumdan suya doğru yürü. Şamandıraların arasında yüzme turu seni bekliyor.", 19, Dt(19)+6, 1.26, .03, 505],
   ["Karadeniz’de gün batımı", "Yeniköy’de bir gün bitti. Şimdi kendi hikâyeni başlat.", -112, Dt(-112)+1.5, 1.3, -.17, 689],

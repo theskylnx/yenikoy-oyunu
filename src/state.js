@@ -65,6 +65,29 @@ var aA = 0,
   Rc = (i) => "yenikoy_save_" + i;
 
 const pendingSaves = new Map();
+// The last value actually opened or written by this session. A second tab
+// or a previously inaccessible slot may have a newer farm.
+const saveBaseline = new Map(), inaccessibleSlots = new Set();
+function persistFarm(slot) {
+  const raw = pendingSaves.get(slot);
+  if (!raw) return true;
+  try {
+    const current = localStorage.getItem(Rc(slot));
+    if (current !== (saveBaseline.get(slot) ?? null) && current !== raw) return false;
+    localStorage.setItem(Rc(slot), raw);
+    saveBaseline.set(slot, raw);
+    pendingSaves.delete(slot);
+    inaccessibleSlots.delete(slot);
+    return true;
+  } catch {
+    return false;
+  }
+}
+function flushFarms() {
+  for (const slot of pendingSaves.keys()) persistFarm(slot);
+  xc = !pendingSaves.has(wi);
+  return pendingSaves.size === 0;
+}
 function validCount(n, fallback = 0, max = Number.MAX_SAFE_INTEGER) {
   return Number.isSafeInteger(n) && n >= 0 && n <= max ? n : fallback;
 }
@@ -82,7 +105,10 @@ function readProgress(raw) {
   const saved = JSON.parse(raw);
   if (!saved || typeof saved !== "object" || Array.isArray(saved)) return false;
   const data = JSON.parse(du);
-  if (!Object.keys(data).some((key) => Object.prototype.hasOwnProperty.call(saved, key))) return false;
+  const progress = Object.keys(data).some((key) =>
+    key !== "weather" && typeof data[key] === "number" &&
+    Number.isFinite(saved[key]) && saved[key] >= 0 && saved[key] <= Number.MAX_SAFE_INTEGER);
+  if (!progress) return false;
   for (const key in data) {
     if (typeof data[key] === "number") data[key] = validCount(saved[key], data[key]);
   }
@@ -136,13 +162,17 @@ function readProgress(raw) {
   return Object.assign(data, saveSettings(saved, data));
 }
 // null means unused. false means unreadable and must never trigger a new autosave.
-function $4(i) {
+function $4(i, opening = false) {
   let raw = pendingSaves.get(i);
   if (!raw) {
     try {
       raw = localStorage.getItem(Rc(i));
+      inaccessibleSlots.delete(i);
+      if (opening) saveBaseline.set(i, raw);
     } catch {
-      return null;
+      inaccessibleSlots.add(i);
+      if (opening) saveBaseline.set(i, null);
+      return false;
     }
   }
   if (raw === null) return null;
@@ -175,10 +205,13 @@ function $A() {
       };
       const raw = JSON.stringify({ ...x, last, stamp: Date.now() });
       pendingSaves.set(wi, raw);
-      localStorage.setItem(Rc(wi), raw);
-      pendingSaves.delete(wi);
-      localStorage.setItem("yenikoy_slot", wi);
+      if (!persistFarm(wi)) {
+        if (xc) Yt("Kayıt yalnızca bu oturumda. Ayarlardan JSON yedeği al.", 5000);
+        xc = false;
+        return;
+      }
       xc = true;
+      localStorage.setItem("yenikoy_slot", wi);
     }
     localStorage.setItem("yenikoy_settings", JSON.stringify(Uu()));
   } catch {

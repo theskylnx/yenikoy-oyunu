@@ -83,6 +83,7 @@ function villageState() {
       rounds: count(v.rounds, 999999),
       bestTea: count(v.bestTea, 5),
       following: v.following === true,
+      guideDismissed: v.guideDismissed === true,
     };
   }
   return x.village;
@@ -154,6 +155,12 @@ const streets = dA.roads.flatMap(([rawName, width, path]) =>
 );
 let checkStreetAt = 0,
   streetName = "";
+function guideFirstHarvest(count) {
+  const v = villageState();
+  if (x.picked !== count || v.stage !== 0 || v.pods || v.following || v.guideDismissed) return;
+  v.following = true;
+  Yt("İlk hasat! Köy hayatı okunu izle veya dokunup Emine’ye git.", 4500);
+}
 function updateVillageHud() {
   const v = villageState(),
     stop = currentStop(),
@@ -163,9 +170,12 @@ function updateVillageHud() {
   let label = v.stage === 5 ? (v.served === villageDay() ? "Gün tamam" : "Günün işi") : p.person;
   if (v.following) {
     const metres = Math.round(c0(p.x, p.z));
-    label = metres <= 5 ? "Konuş" : metres + " m";
+    const canTalk = nearbyVillager() === stop && !bt && !PA && !VA && !aA;
+    label = canTalk ? "Konuş" : metres + " m";
+    button.setAttribute("aria-label", "Köy hayatı · " + p.person + " · " + p.label + " · " + label);
     button.style.setProperty("--bearing", Ft - Math.atan2(ze - p.x, Ve - p.z) + "rad");
   }
+  if (!v.following) button.removeAttribute("aria-label");
   button.classList.toggle("following", v.following);
   if (hint.textContent !== label) hint.textContent = label;
   if (rA >= checkStreetAt || checkStreetAt - rA > 0.4 || !kr) {
@@ -226,7 +236,10 @@ function villageBook() {
         ? "Meydanı gez veya sabah yeni bir işe uyan."
         : done
           ? p.person + " senden " + order.label + " bekliyor."
-          : "Düğün için elden ele bir sofra kur. " + p.person + " seni bekliyor.") +
+          : stop === 0
+            ? "Düğün pilavına araka lazım. Emine’yi bul ve üç yeşil arakayı ayıkla. " +
+              target.label + " · " + Math.round(c0(target.x, target.z)) + " m"
+            : "Düğün için elden ele bir sofra kur. " + p.person + " seni bekliyor.") +
       "</p></div>" +
       (!today
         ? He(
@@ -289,6 +302,7 @@ function villageBook() {
       }
       if (key === "track") {
         v.following = !v.following;
+        if (!v.following) v.guideDismissed = true;
         t0();
         return;
       }

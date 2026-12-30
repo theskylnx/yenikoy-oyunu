@@ -63,10 +63,10 @@ function A2() {
       if (i === "backup") return backupMenu(A2);
       if (i === "mode") {
         $A();
-        if (!xc && !XA) {
-          t0();
-          Yt("Kalıcı kayıt olmadan mod değiştirilemez.");
-          return;
+        if (!flushFarms()) {
+          const slots = [...pendingSaves.keys()].join(", ");
+          return backupMenu(A2, "Görüntü modu değişmedi. Cihaza yazılamayan çiftlikler (" +
+            slots + ") için aşağıdan JSON yedeği al. Depolama sorunu çözülünce yeniden dene.");
         }
         const url = new URL(location.href);
         if (flatMode) url.searchParams.delete("mode");
@@ -383,6 +383,7 @@ function Yc(i) {
   let e = 67 + Mt(103 * (((13 * i) % 17) / 17)) + Mt(10 * Math.random());
   ((x.crop[i] = x.time + 70 - x.skill * 10),
     x.picked++,
+    guideFirstHarvest(1),
     x.mel++,
     (x.weights[e] = (x.weights[e] || 0) + 1),
     (x.best = sA(x.best, e)),

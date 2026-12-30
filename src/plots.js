@@ -179,6 +179,7 @@ function workPlot(i, key) {
     s.cycles++;
     if (id === 0) {
       x.picked += n;
+      guideFirstHarvest(n);
       x.mel += n;
       for (let j = 0; j < n; j++) {
         const w = 76 + Math.floor(Math.random() * 106);
